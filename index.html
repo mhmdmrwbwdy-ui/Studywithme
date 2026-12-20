@@ -3,124 +3,153 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ذاكر مع الشباب — StudyWithMe</title>
+  <title>ذاكر مع الشباب — Glass Study</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    :root {
+      --glass-bg: rgba(16, 20, 36, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.14);
+    }
     body {
       background:
-        radial-gradient(circle at 15% 20%, rgba(124, 58, 237, 0.28), transparent 40%),
-        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.16), transparent 45%),
-        #090b12;
+        radial-gradient(circle at 12% 15%, rgba(139, 92, 246, 0.34), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.22), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.18), transparent 45%),
+        #070911;
       color: #f8fafc;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
     }
     .glass {
-      background: rgba(18, 21, 35, 0.78);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .glass-modal-leaders {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(15, 23, 42, 0.72));
+      backdrop-filter: blur(34px) saturate(180%);
+      -webkit-backdrop-filter: blur(34px) saturate(180%);
+      border: 1px solid rgba(167, 243, 208, 0.28);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
   </style>
 </head>
 <body class="min-h-screen p-4 sm:p-6">
 
-  <!-- إشعارات جانبية للـ AFK -->
-  <div id="afkToastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+  <!-- إشعارات جانبية للـ AFK والدعوات -->
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2.5 max-w-xs w-full pointer-events-none"></div>
 
-  <!-- شاشة افتتاحية: متصدرو المجموعة اليوم + تسجيل الدخول -->
-  <div id="welcomeOverlay" class="fixed inset-0 z-40 bg-black/85 backdrop-blur-md overflow-y-auto p-4 flex items-center justify-center">
-    <div class="glass w-full max-w-4xl rounded-3xl p-6 sm:p-8 space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-        <div>
-          <span class="text-xs px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">
-            ملخص اليوم
-          </span>
-          <h1 class="text-2xl font-black mt-2">متصدرو المجموعة اليوم</h1>
-          <p class="text-xs text-white/60">صور المتصدرين، ساعات اليوم، وفترة المذاكرة (من كام لكام)</p>
+  <!-- 1) شاشة تسجيل الدخول الزجاجية الحديثة (بدون زائر) -->
+  <div id="loginScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xl">
+    <div class="glass w-full max-w-md rounded-[2rem] p-7 space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-400 flex items-center justify-center text-2xl font-black text-slate-950 shadow-lg">
+          ✦
         </div>
-        <button onclick="dismissWelcomeOverlay()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm">
-          دخول مباشر
-        </button>
+        <h1 class="text-2xl font-black tracking-tight">تسجيل الدخول</h1>
+        <p class="text-xs text-white/60">ادخل باسمك وكلمة المرور لبدء المذاكرة والمزامنة</p>
       </div>
 
-      <div id="leaderboardTodayList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <div id="loginErrorMsg" class="text-center text-xs text-rose-300 min-h-[1rem]"></div>
 
-      <div class="rounded-2xl bg-black/35 border border-white/10 p-5 space-y-4">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <h2 class="text-base font-bold">تسجيل الدخول / إنشاء حساب</h2>
-          <span id="loginErrorMsg" class="text-xs text-rose-400"></span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <input id="loginNameInput" type="text" placeholder="اسم المستخدم"
-            class="rounded-xl border border-white/15 bg-black/45 px-3.5 py-2.5 text-sm outline-none focus:border-purple-400" />
-          <input id="loginPasswordInput" type="password" placeholder="كلمة المرور"
-            class="rounded-xl border border-white/15 bg-black/45 px-3.5 py-2.5 text-sm outline-none focus:border-purple-400" />
+      <div class="space-y-3">
+        <input id="loginNameInput" type="text" placeholder="اسم المستخدم"
+          class="w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm outline-none focus:border-violet-400" />
+        <input id="loginPasswordInput" type="password" placeholder="كلمة المرور"
+          class="w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm outline-none focus:border-violet-400" />
+        <div class="grid grid-cols-2 gap-2.5">
           <input id="loginAvatarInput" type="url" placeholder="رابط الصورة (اختياري)"
-            class="rounded-xl border border-white/15 bg-black/45 px-3.5 py-2.5 text-sm outline-none focus:border-purple-400" />
+            class="w-full rounded-2xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs outline-none focus:border-violet-400" />
           <input id="loginDiscordInput" type="text" placeholder="Discord ID (اختياري)"
-            class="rounded-xl border border-white/15 bg-black/45 px-3.5 py-2.5 text-sm outline-none focus:border-purple-400" />
+            class="w-full rounded-2xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs outline-none focus:border-violet-400" />
         </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <label class="flex items-center gap-2 text-xs sm:text-sm text-white/80">
-            <input id="loginDiscordActiveInput" type="checkbox" class="rounded accent-indigo-500" />
-            نشط الآن على ديسكورد
-          </label>
-          <button onclick="handleLoginOrRegister()"
-            class="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 font-bold text-sm">
-            دخول إلى مساحة المذاكرة
-          </button>
-        </div>
+        <label class="flex items-center gap-2 text-xs text-white/80 pt-1 cursor-pointer">
+          <input id="loginDiscordActiveInput" type="checkbox" class="rounded accent-violet-500" />
+          نشط الآن على ديسكورد
+        </label>
       </div>
+
+      <button onclick="handleLoginOrRegister()"
+        class="w-full py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-500 hover:opacity-95 font-bold text-sm shadow-lg">
+        دخول
+      </button>
     </div>
   </div>
 
-  <div class="max-w-6xl mx-auto space-y-5">
+  <!-- 2) نافذة منبثقة زجاجية مختلفة للأوائل اليوم (مع زر إخفاء) -->
+  <div id="leadersPopup" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-md">
+    <div class="glass-modal-leaders w-full max-w-3xl rounded-[2.2rem] p-6 sm:p-7 space-y-5">
+      <div class="flex items-center justify-between gap-3 border-b border-white/15 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center text-emerald-300 font-black">
+            🏆
+          </span>
+          <div>
+            <h2 class="text-xl font-black">أوائل المجموعة اليوم</h2>
+            <p class="text-xs text-white/65">الصورة، ساعات اليوم، وفترة المذاكرة (من كام لكام)</p>
+          </div>
+        </div>
+        <button onclick="hideLeadersPopup()"
+          class="px-4 py-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs sm:text-sm font-bold">
+          إخفاء ✕
+        </button>
+      </div>
+
+      <div id="leaderboardTodayList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- الواجهة الرئيسية -->
+  <div id="mainApp" class="max-w-6xl mx-auto space-y-5 hidden">
 
     <!-- الشريط العلوي -->
-    <header class="glass rounded-3xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+    <header class="glass rounded-[2rem] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <img id="avatarImg" src="" alt="" class="w-11 h-11 rounded-2xl object-cover hidden border border-white/20" />
-        <div id="avatarBadge" class="w-11 h-11 rounded-2xl bg-purple-600 flex items-center justify-center font-bold text-white">ذ</div>
+        <img id="avatarImg" src="" alt="" class="w-11 h-11 rounded-2xl object-cover hidden border border-white/25" />
+        <div id="avatarBadge" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-400 flex items-center justify-center font-black text-slate-950"></div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <span id="headerUserName" class="font-bold text-sm sm:text-base">زائر</span>
+            <span id="headerUserName" class="font-bold text-sm sm:text-base"></span>
             <span id="syncBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
               متصل بـ Vercel لايف
             </span>
-            <span id="weekResetBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-white/70"></span>
+            <span id="weekResetBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-white/75"></span>
           </div>
           <p id="headerDiscordMeta" class="text-xs text-white/60">ديسكورد: غير مربوط</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="openWelcomeOverlay()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm">
-          متصدرو اليوم
+        <button onclick="showLeadersPopup()" class="px-3.5 py-2 rounded-2xl bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-300/30 text-emerald-200 text-xs sm:text-sm font-semibold">
+          أوائل اليوم
         </button>
-        <button onclick="logoutUser()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs sm:text-sm">
-          تسجيل خروج
+        <button onclick="logoutUser()" class="px-3.5 py-2 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs sm:text-sm">
+          خروج
         </button>
-        <button onclick="syncNow(true)" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs sm:text-sm font-semibold">
-          مزامنة الآن
+        <button onclick="syncNow(true)" class="px-3.5 py-2 rounded-2xl bg-violet-600 hover:bg-violet-500 text-xs sm:text-sm font-semibold">
+          مزامنة
         </button>
       </div>
     </header>
 
-    <!-- بانر الدعوات الواردة -->
-    <div id="incomingInvitesBox" class="space-y-2"></div>
+    <!-- الدعوات الواردة + الدعوات المرسلة -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div id="incomingInvitesBox" class="space-y-2"></div>
+      <div id="outgoingInvitesBox" class="space-y-2"></div>
+    </div>
 
     <!-- كارت المؤقت + قائمة الحالة -->
-    <section class="glass rounded-3xl p-6 space-y-5">
+    <section class="glass rounded-[2rem] p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 text-purple-300 text-xs font-semibold">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/20 text-violet-200 text-xs font-semibold">
             وقت المذاكرة والتركيز
           </span>
           <p id="roundLabel" class="text-xs text-white/60 mt-2">الجولة 1 من 4</p>
         </div>
 
-        <div class="flex items-center gap-2 bg-black/35 border border-white/10 rounded-2xl p-1.5">
+        <div class="flex items-center gap-2 bg-black/35 border border-white/15 rounded-2xl p-1.5">
           <span class="text-xs text-white/70 px-2">حالتك:</span>
           <select id="timerActivitySelect" onchange="setActivityStatus(this.value)"
             class="bg-transparent text-xs sm:text-sm font-semibold text-white outline-none px-2 py-1 rounded-xl">
@@ -140,72 +169,68 @@
         <label class="glass rounded-2xl p-3 text-center text-xs text-white/70">
           مدة المذاكرة (دقيقة)
           <input id="focusMinutesInput" type="number" min="1" max="180" value="25" onchange="applyTimerSettings()"
-            class="mt-2 w-full bg-black/35 border border-white/10 rounded-xl px-2 py-1.5 text-center text-white font-bold outline-none" />
+            class="mt-2 w-full bg-black/35 border border-white/15 rounded-xl px-2 py-1.5 text-center text-white font-bold outline-none" />
         </label>
         <label class="glass rounded-2xl p-3 text-center text-xs text-white/70">
           مدة البريك (دقيقة)
           <input id="breakMinutesInput" type="number" min="1" max="60" value="5" onchange="applyTimerSettings()"
-            class="mt-2 w-full bg-black/35 border border-white/10 rounded-xl px-2 py-1.5 text-center text-white font-bold outline-none" />
+            class="mt-2 w-full bg-black/35 border border-white/15 rounded-xl px-2 py-1.5 text-center text-white font-bold outline-none" />
         </label>
         <label class="glass rounded-2xl p-3 text-center text-xs text-white/70">
           عدد الجولات
           <input id="roundsInput" type="number" min="1" max="12" value="4" onchange="applyTimerSettings()"
-            class="mt-2 w-full bg-black/35 border border-white/10 rounded-xl px-2 py-1.5 text-center text-white font-bold outline-none" />
+            class="mt-2 w-full bg-black/35 border border-white/15 rounded-xl px-2 py-1.5 text-center text-white font-bold outline-none" />
         </label>
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-3">
         <button id="toggleTimerBtn" onclick="toggleTimer()"
-          class="px-6 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-500 font-bold text-sm">
+          class="px-6 py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-500 font-bold text-sm">
           تشغيل التايمر
         </button>
-        <button onclick="resetTimer()" class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-sm">
-          إعادة ضبط
-        </button>
-        <button onclick="playBell()" class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-sm">
-          رن الجرس
-        </button>
+        <button onclick="resetTimer()" class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-sm">إعادة ضبط</button>
+        <button onclick="playBell()" class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-sm">رن الجرس</button>
       </div>
 
       <div class="rounded-2xl bg-black/30 border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center gap-2">
-          <span id="myActivityDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <span id="myActivityText">حالتك في المؤقت: متصل (غير نشط الآن)</span>
+          <span id="myActivityDot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+          <span id="myActivityText">حالتك في المؤقت: متصل</span>
         </div>
         <div class="flex items-center gap-2">
           <span id="myDiscordDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
           <span id="myDiscordText">ديسكورد: غير نشط</span>
-          <button onclick="toggleDiscordPresence()" class="px-2.5 py-1 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 text-white">
+          <button onclick="toggleDiscordPresence()" class="px-2.5 py-1 rounded-xl bg-indigo-600/80 hover:bg-indigo-500 text-white">
             تبديل حالة ديسكورد
           </button>
         </div>
       </div>
     </section>
 
-    <!-- كيرف أيام الأسبوع لكل شخص في الواجهة الرئيسية -->
-    <section class="glass rounded-3xl p-6 space-y-4">
+    <!-- كيرف أيام الأسبوع لكل شخص -->
+    <section class="glass rounded-[2rem] p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-bold">كيرف أيام الأسبوع</h2>
-          <p class="text-xs text-white/60">ساعات المذاكرة لكل شخص من السبت للجمعة (يتصفر أسبوعياً)</p>
+          <p class="text-xs text-white/60">ساعات المذاكرة من السبت للجمعة (يتصفر أسبوعياً)</p>
         </div>
         <select id="curveUserSelect" onchange="renderWeeklyCurve()"
-          class="rounded-xl border border-white/15 bg-black/40 px-3.5 py-2 text-sm text-white outline-none"></select>
+          class="rounded-2xl border border-white/15 bg-black/40 px-3.5 py-2 text-sm text-white outline-none"></select>
       </div>
-      <div id="weeklyCurveContainer" class="rounded-2xl bg-black/35 border border-white/10 p-4"></div>
+      <div id="weeklyCurveContainer" class="rounded-2xl bg-black/30 border border-white/10 p-4"></div>
     </section>
 
     <!-- اللي بيذاكروا دلوقتي + إرسال دعوة -->
-    <section class="glass rounded-3xl p-6 space-y-4">
+    <section class="glass rounded-[2rem] p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-bold">اللي بيذاكروا دلوقتي</h2>
-          <p class="text-xs text-white/60">أسماء المتواجدين + حالتهم + حالة ديسكورد + تنبيه AFK</p>
+          <p class="text-xs text-white/60">اختر شخصاً أو اكتب اسمه/Discord ID لإرسال دعوة فورية</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="inviteTargetInput" type="text" placeholder="اسم أو Discord ID للدعوة"
-            class="rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-sm text-white outline-none focus:border-purple-400" />
-          <button onclick="sendStudyInvite()" class="rounded-xl bg-purple-600 hover:bg-purple-500 px-4 py-2 text-sm font-semibold">
+          <input id="inviteTargetInput" type="text" placeholder="اسم أو Discord ID"
+            class="rounded-2xl border border-white/15 bg-black/35 px-3.5 py-2 text-sm text-white outline-none focus:border-violet-400" />
+          <button onclick="sendStudyInvite()" class="rounded-2xl bg-violet-600 hover:bg-violet-500 px-4 py-2 text-sm font-semibold">
             إرسال دعوة
           </button>
         </div>
@@ -213,41 +238,37 @@
       <div id="activeStudiersList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
-    <!-- سجل التقييم اليومي (الناس تقيم بعضها فقط، ويتجمع ويتصفر أسبوعياً) -->
-    <section class="glass rounded-3xl p-6 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-bold">سجل التقييم اليومي (تقييم الأعضاء لبعضهم)</h2>
-          <p class="text-xs text-white/60">لا يمكنك تقييم نفسك — يتم تجميع التقييمات وتصفيرها تلقائياً كل أسبوع</p>
-        </div>
+    <!-- سجل التقييم اليومي (الأعضاء يقيمون بعضهم فقط) -->
+    <section class="glass rounded-[2rem] p-6 space-y-4">
+      <div>
+        <h2 class="text-lg font-bold">سجل التقييم اليومي</h2>
+        <p class="text-xs text-white/60">تقييم الأعضاء لبعضهم فقط — يتجمع ويتصفر تلقائياً كل أسبوع</p>
       </div>
-
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <select id="reviewTargetSelect" class="rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none"></select>
-        <select id="reviewScoreSelect" class="rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none">
+        <select id="reviewTargetSelect" class="rounded-2xl border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none"></select>
+        <select id="reviewScoreSelect" class="rounded-2xl border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none">
           <option value="5">5 / 5 ممتاز</option>
           <option value="4">4 / 5 جيد جداً</option>
           <option value="3">3 / 5 مقبول</option>
           <option value="2">2 / 5 ضعيف</option>
           <option value="1">1 / 5 يحتاج التزام</option>
         </select>
-        <input id="reviewNoteInput" type="text" placeholder="ملاحظة اليوم (اختياري)..."
-          class="rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none" />
-        <button onclick="submitPeerReview()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-sm font-semibold">
+        <input id="reviewNoteInput" type="text" placeholder="ملاحظة اليوم..."
+          class="rounded-2xl border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none" />
+        <button onclick="submitPeerReview()" class="rounded-2xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-sm font-semibold">
           إرسال التقييم
         </button>
       </div>
-
       <div id="peerReviewsSummary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
     <!-- المهام -->
-    <section class="glass rounded-3xl p-6 space-y-4">
+    <section class="glass rounded-[2rem] p-6 space-y-4">
       <h2 class="text-lg font-bold">مهام المذاكرة المشتركة</h2>
       <div class="flex gap-2">
         <input id="taskInput" type="text" placeholder="اكتب مهمة جديدة..."
-          class="flex-1 rounded-xl border border-white/15 bg-black/35 px-3.5 py-2 text-sm outline-none focus:border-purple-400" />
-        <button onclick="addTask()" class="rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-sm font-semibold">
+          class="flex-1 rounded-2xl border border-white/15 bg-black/35 px-4 py-2 text-sm outline-none focus:border-violet-400" />
+        <button onclick="addTask()" class="rounded-2xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-sm font-semibold">
           إضافة
         </button>
       </div>
@@ -257,12 +278,13 @@
 
   <script>
     const ONLINE_WINDOW_MS = 2 * 60 * 1000;
-    const AFK_THRESHOLD_MS = 60 * 1000; // إشعار AFK بعد 60 ثانية بدون تفاعل
+    const AFK_THRESHOLD_MS = 60 * 1000;
 
     let sharedState = { users: {}, tasks: [], sessions: [], invites: [], peerReviews: [] };
     let currentUser = null;
     let lastInteractionAt = Date.now();
     const notifiedAfkUsers = new Set();
+    const notifiedInviteIds = new Set();
 
     let timerSeconds = 25 * 60;
     let timerRunning = false;
@@ -270,6 +292,7 @@
     let currentRound = 1;
     let isBreak = false;
     let activeSessionStart = null;
+    let leadersShownOnce = false;
 
     ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(ev => {
       window.addEventListener(ev, () => {
@@ -287,6 +310,10 @@
       }[m]));
     }
 
+    function norm(v = '') {
+      return String(v).trim().replace(/^@/, '').toLowerCase();
+    }
+
     async function hashPassword(pw) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pw)));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -298,7 +325,7 @@
 
     function currentWeekKey(dateObj = new Date()) {
       const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
-      const dayNum = (d.getUTCDay() + 1) % 7; // السبت = 0
+      const dayNum = (d.getUTCDay() + 1) % 7;
       d.setUTCDate(d.getUTCDate() - dayNum);
       return `${d.getUTCFullYear()}-W${todayKey(d)}`;
     }
@@ -308,13 +335,34 @@
       return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
     }
 
-    function openWelcomeOverlay() {
-      renderLeaderboardToday();
-      document.getElementById('welcomeOverlay').classList.remove('hidden');
+    function showToast(title, text, accent = 'border-violet-400/50 text-violet-200') {
+      const c = document.getElementById('toastContainer');
+      const id = 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+      const el = document.createElement('div');
+      el.id = id;
+      el.className = `pointer-events-auto glass rounded-2xl border ${accent} p-3.5 shadow-2xl space-y-1`;
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold">${escapeHtml(title)}</span>
+          <button onclick="document.getElementById('${id}')?.remove()" class="text-xs text-white/60">✕</button>
+        </div>
+        <p class="text-xs text-white/85">${escapeHtml(text)}</p>
+      `;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 6500);
     }
 
-    function dismissWelcomeOverlay() {
-      document.getElementById('welcomeOverlay').classList.add('hidden');
+    function showLeadersPopup() {
+      renderLeaderboardToday();
+      const el = document.getElementById('leadersPopup');
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function hideLeadersPopup() {
+      const el = document.getElementById('leadersPopup');
+      el.classList.add('hidden');
+      el.classList.remove('flex');
     }
 
     async function handleLoginOrRegister() {
@@ -332,7 +380,7 @@
       errEl.textContent = '';
 
       await syncNow(false);
-      const userKey = name.toLowerCase();
+      const userKey = norm(name);
       const pwHash = await hashPassword(password);
       const existing = sharedState.users[userKey];
 
@@ -354,47 +402,126 @@
 
       sharedState.users[userKey] = Object.assign({}, existing || {}, currentUser);
       localStorage.setItem('study_auth_user_key', userKey);
-      dismissWelcomeOverlay();
+
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+
       renderHeader();
       renderActivityIndicators();
       await syncNow(true);
+
+      if (!leadersShownOnce) {
+        leadersShownOnce = true;
+        showLeadersPopup();
+      }
     }
 
     function logoutUser() {
       localStorage.removeItem('study_auth_user_key');
       currentUser = null;
       stopTimerInterval(false);
-      document.getElementById('headerUserName').textContent = 'زائر';
-      document.getElementById('avatarImg').classList.add('hidden');
-      document.getElementById('avatarBadge').classList.remove('hidden');
-      openWelcomeOverlay();
+      hideLeadersPopup();
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function mergeInvites(remoteList = [], localList = []) {
+      const map = new Map();
+      [...remoteList, ...localList].forEach(inv => {
+        if (!inv || !inv.id) return;
+        const prev = map.get(inv.id);
+        if (!prev) {
+          map.set(inv.id, inv);
+        } else {
+          const prevRank = prev.status === 'pending' ? 0 : 1;
+          const nextRank = inv.status === 'pending' ? 0 : 1;
+          if (nextRank > prevRank || (inv.respondedAt || 0) > (prev.respondedAt || 0)) {
+            map.set(inv.id, inv);
+          }
+        }
+      });
+      return Array.from(map.values()).slice(-60);
+    }
+
+    function sendStudyInvite(presetTarget = '') {
+      if (!currentUser) return;
+      const input = document.getElementById('inviteTargetInput');
+      const target = norm(presetTarget || input.value);
+      if (!target) return showToast('تنبيه', 'اكتب اسم الشخص أو Discord ID أولاً');
+
+      sharedState.invites = sharedState.invites || [];
+      const inv = {
+        id: 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        fromId: norm(currentUser.id),
+        fromName: currentUser.name,
+        toTarget: target,
+        status: 'pending',
+        createdAt: Date.now()
+      };
+      sharedState.invites.push(inv);
+      if (!presetTarget && input) input.value = '';
+      showToast('تم الإرسال', `تم إرسال دعوة مذاكرة إلى ${target}`, 'border-emerald-400/50 text-emerald-200');
+      syncNow(true);
+    }
+
+    function respondInvite(id, accept) {
+      const inv = (sharedState.invites || []).find(i => i.id === id);
+      if (!inv) return;
+      inv.status = accept ? 'accepted' : 'declined';
+      inv.respondedAt = Date.now();
+      if (accept && !timerRunning) startTimerInterval();
+      renderIncomingInvites();
+      renderOutgoingInvites();
+      syncNow(true);
+    }
+
+    function renderIncomingInvites() {
+      const box = document.getElementById('incomingInvitesBox');
+      if (!currentUser) { box.innerHTML = ''; return; }
+      const myKeys = [norm(currentUser.id), norm(currentUser.name), norm(currentUser.discordId)].filter(Boolean);
+      const mine = (sharedState.invites || []).filter(
+        i => i.status === 'pending' && norm(i.fromId) !== norm(currentUser.id) && myKeys.includes(norm(i.toTarget))
+      );
+
+      mine.forEach(inv => {
+        if (!notifiedInviteIds.has(inv.id)) {
+          notifiedInviteIds.add(inv.id);
+          showToast('دعوة مذاكرة جديدة', `دعوة من ${inv.fromName}`, 'border-purple-400/60 text-purple-200');
+        }
+      });
+
+      box.innerHTML = mine.map(inv => `
+        <div class="glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border border-violet-400/40">
+          <span class="text-sm">دعوة من <strong>${escapeHtml(inv.fromName)}</strong></span>
+          <div class="flex gap-2">
+            <button onclick="respondInvite('${inv.id}', true)" class="px-3 py-1 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black">قبول</button>
+            <button onclick="respondInvite('${inv.id}', false)" class="px-3 py-1 rounded-xl bg-white/15 text-xs">رفض</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderOutgoingInvites() {
+      const box = document.getElementById('outgoingInvitesBox');
+      if (!currentUser) { box.innerHTML = ''; return; }
+      const sent = (sharedState.invites || []).filter(i => norm(i.fromId) === norm(currentUser.id)).slice(-3).reverse();
+      box.innerHTML = sent.map(inv => {
+        const badge = inv.status === 'accepted'
+          ? 'text-emerald-300' : (inv.status === 'declined' ? 'text-rose-300' : 'text-amber-300');
+        const label = inv.status === 'accepted' ? 'تم القبول' : (inv.status === 'declined' ? 'مرفوضة' : 'قيد الانتظار');
+        return `
+          <div class="glass rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+            <span>دعوة إلى <strong>${escapeHtml(inv.toTarget)}</strong></span>
+            <span class="${badge} font-bold">${label}</span>
+          </div>
+        `;
+      }).join('');
     }
 
     function pruneExpiredWeekData() {
       const wk = currentWeekKey();
       sharedState.peerReviews = (sharedState.peerReviews || []).filter(r => r.weekKey === wk);
       document.getElementById('weekResetBadge').textContent = `الأسبوع: ${wk}`;
-    }
-
-    function showAfkToast(user) {
-      const container = document.getElementById('afkToastContainer');
-      const id = 'toast_' + user.id + '_' + Date.now();
-      const el = document.createElement('div');
-      el.id = id;
-      el.className = 'pointer-events-auto glass rounded-2xl border border-amber-400/50 p-3.5 shadow-xl space-y-2';
-      el.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-amber-300">تنبيه AFK</span>
-          <button onclick="document.getElementById('${id}')?.remove()" class="text-xs text-white/60">✕</button>
-        </div>
-        <p class="text-xs text-white/90"><strong>${escapeHtml(user.name)}</strong> بقى AFK / غير نشط الآن.</p>
-        <div class="flex gap-2">
-          <button onclick="quickInvite('${escapeHtml((user.discordId || user.id || user.name || '').toLowerCase())}')"
-            class="px-2.5 py-1 rounded-lg bg-purple-600 text-[11px] font-semibold">إرسال دعوة</button>
-        </div>
-      `;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 8000);
     }
 
     function checkAndNotifyAfkUsers() {
@@ -405,7 +532,7 @@
         const isAfk = isOnline && (u.activityStatus === 'afk' || (now - (u.lastInteractionAt || u.lastSeen || 0) > AFK_THRESHOLD_MS && !u.isStudying));
         if (isAfk && !notifiedAfkUsers.has(u.id)) {
           notifiedAfkUsers.add(u.id);
-          showAfkToast(u);
+          showToast('تنبيه AFK', `${u.name} أصبح AFK الآن`, 'border-amber-400/50 text-amber-200');
         } else if (!isAfk) {
           notifiedAfkUsers.delete(u.id);
         }
@@ -437,8 +564,8 @@
 
       const rows = Object.values(totals).sort((a, b) => b.seconds - a.seconds);
       if (!rows.length) {
-        box.innerHTML = `<div class="col-span-full rounded-2xl bg-black/30 border border-white/10 p-5 text-sm text-white/60">
-          لسه مفيش جلسات متسجلة النهارده — ابدأ أول جلسة عشان تتصدر القائمة.
+        box.innerHTML = `<div class="col-span-full rounded-2xl bg-black/30 border border-white/10 p-5 text-sm text-white/65 text-center">
+          لا توجد جلسات مسجلة اليوم بعد.
         </div>`;
         return;
       }
@@ -446,16 +573,16 @@
       box.innerHTML = rows.map((r, idx) => {
         const hours = (r.seconds / 3600).toFixed(2);
         const avatarHtml = r.avatarUrl
-          ? `<img src="${escapeHtml(r.avatarUrl)}" alt="" class="w-12 h-12 rounded-2xl object-cover border border-white/20" />`
-          : `<div class="w-12 h-12 rounded-2xl bg-purple-600/80 flex items-center justify-center font-bold text-lg">${escapeHtml(r.name.charAt(0))}</div>`;
+          ? `<img src="${escapeHtml(r.avatarUrl)}" alt="" class="w-12 h-12 rounded-2xl object-cover border border-white/25" />`
+          : `<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-950 flex items-center justify-center font-black text-lg">${escapeHtml(r.name.charAt(0))}</div>`;
         return `
-          <div class="rounded-2xl bg-black/35 border border-white/10 p-4 flex items-center gap-3">
-            <span class="text-xs font-black text-amber-300">#${idx + 1}</span>
+          <div class="rounded-2xl bg-white/10 border border-white/15 p-4 flex items-center gap-3">
+            <span class="text-xs font-black text-emerald-300">#${idx + 1}</span>
             ${avatarHtml}
             <div class="min-w-0">
               <div class="font-bold text-sm truncate">${escapeHtml(r.name)}</div>
               <div class="text-xs text-emerald-300 font-semibold">${hours} ساعة اليوم</div>
-              <div class="text-[11px] text-white/60">من ${formatClock(r.startTs)} إلى ${formatClock(r.endTs)}</div>
+              <div class="text-[11px] text-white/65">من ${formatClock(r.startTs)} إلى ${formatClock(r.endTs)}</div>
             </div>
           </div>
         `;
@@ -482,7 +609,7 @@
       }
 
       const now = new Date();
-      const dayNum = (now.getDay() + 1) % 7; // السبت = 0
+      const dayNum = (now.getDay() + 1) % 7;
       const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayNum);
       const dayNames = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 
@@ -505,7 +632,7 @@
 
       container.innerHTML = `
         <svg viewBox="0 0 ${w} ${h}" class="w-full h-44 overflow-visible">
-          <polyline fill="none" stroke="#a855f7" stroke-width="3.5" stroke-linecap="round" points="${points.join(' ')}" />
+          <polyline fill="none" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round" points="${points.join(' ')}" />
           ${values.map((v, i) => {
             const [x, y] = points[i].split(',').map(Number);
             return `
@@ -527,9 +654,9 @@
     }
 
     function submitPeerReview() {
-      if (!currentUser) return openWelcomeOverlay();
+      if (!currentUser) return;
       const targetId = document.getElementById('reviewTargetSelect').value;
-      if (!targetId || targetId === currentUser.id) return; // لا يمكن تقييم النفس
+      if (!targetId || targetId === currentUser.id) return;
       const score = Math.min(5, Math.max(1, Number(document.getElementById('reviewScoreSelect').value || 5)));
       const note = (document.getElementById('reviewNoteInput').value || '').trim();
       const day = todayKey();
@@ -585,13 +712,11 @@
 
       box.innerHTML = rows.map(g => {
         const weekAvg = (g.weekScores.reduce((a, b) => a + b, 0) / g.weekScores.length).toFixed(1);
-        const todayAvg = g.todayScores.length
-          ? (g.todayScores.reduce((a, b) => a + b, 0) / g.todayScores.length).toFixed(1)
-          : '—';
+        const todayAvg = g.todayScores.length ? (g.todayScores.reduce((a, b) => a + b, 0) / g.todayScores.length).toFixed(1) : '—';
         return `
           <div class="rounded-2xl bg-black/30 border border-white/10 p-4 space-y-1">
             <div class="font-bold text-sm">${escapeHtml(g.name)}</div>
-            <div class="text-xs text-emerald-300">متوسط الأسبوع: ${weekAvg} / 5 (${g.weekScores.length} تقييم)</div>
+            <div class="text-xs text-emerald-300">متوسط الأسبوع: ${weekAvg} / 5 (${g.weekScores.length})</div>
             <div class="text-xs text-white/70">تقييم اليوم: ${todayAvg} / 5</div>
             ${g.lastNote ? `<div class="text-[11px] text-white/55">“${escapeHtml(g.lastNote)}”</div>` : ''}
           </div>
@@ -617,7 +742,7 @@
     }
 
     function setActivityStatus(status) {
-      if (!currentUser) return openWelcomeOverlay();
+      if (!currentUser) return;
       currentUser.activityStatus = status;
       if (status === 'active' && !timerRunning) startTimerInterval();
       else if (status !== 'active' && timerRunning) stopTimerInterval(true);
@@ -628,7 +753,7 @@
     }
 
     function toggleDiscordPresence() {
-      if (!currentUser) return openWelcomeOverlay();
+      if (!currentUser) return;
       currentUser.discordActive = !currentUser.discordActive;
       touchMyPresence();
       renderHeader();
@@ -680,8 +805,7 @@
     }
 
     function startTimerInterval() {
-      if (!currentUser) return openWelcomeOverlay();
-      if (timerInterval) return;
+      if (!currentUser || timerInterval) return;
       timerRunning = true;
       activeSessionStart = Date.now();
       lastInteractionAt = Date.now();
@@ -763,7 +887,7 @@
         img.classList.remove('hidden');
         badge.classList.add('hidden');
       } else {
-        badge.textContent = currentUser.name.trim().charAt(0) || 'ذ';
+        badge.textContent = currentUser.name.trim().charAt(0) || '✦';
         badge.classList.remove('hidden');
         img.classList.add('hidden');
       }
@@ -786,7 +910,7 @@
         txt.textContent = 'حالتك في المؤقت: AFK';
       } else if (status === 'idle') {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
-        txt.textContent = 'حالتك في المؤقت: متصل (غير نشط الآن)';
+        txt.textContent = 'حالتك في المؤقت: متصل';
       } else {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
         txt.textContent = 'حالتك في المؤقت: غير نشط';
@@ -795,54 +919,6 @@
       const dTxt = document.getElementById('myDiscordText');
       dDot.className = currentUser.discordActive ? 'w-2.5 h-2.5 rounded-full bg-indigo-400' : 'w-2.5 h-2.5 rounded-full bg-slate-500';
       dTxt.textContent = currentUser.discordActive ? 'ديسكورد: نشط' : 'ديسكورد: غير نشط';
-    }
-
-    function sendStudyInvite() {
-      if (!currentUser) return openWelcomeOverlay();
-      const input = document.getElementById('inviteTargetInput');
-      const target = (input.value || '').trim().toLowerCase();
-      if (!target) return;
-      sharedState.invites = sharedState.invites || [];
-      sharedState.invites.push({
-        id: 'inv_' + Date.now(),
-        fromId: currentUser.id,
-        fromName: currentUser.name,
-        toTarget: target,
-        status: 'pending',
-        createdAt: Date.now()
-      });
-      input.value = '';
-      syncNow(true);
-    }
-
-    function quickInvite(target) {
-      document.getElementById('inviteTargetInput').value = target;
-      sendStudyInvite();
-    }
-
-    function respondInvite(id, accept) {
-      const inv = (sharedState.invites || []).find(i => i.id === id);
-      if (!inv) return;
-      inv.status = accept ? 'accepted' : 'declined';
-      if (accept && !timerRunning) startTimerInterval();
-      renderIncomingInvites();
-      syncNow(true);
-    }
-
-    function renderIncomingInvites() {
-      const box = document.getElementById('incomingInvitesBox');
-      if (!currentUser) { box.innerHTML = ''; return; }
-      const candidates = [currentUser.id, (currentUser.name || '').toLowerCase(), (currentUser.discordId || '').toLowerCase()].filter(Boolean);
-      const mine = (sharedState.invites || []).filter(i => i.status === 'pending' && i.fromId !== currentUser.id && candidates.includes(i.toTarget));
-      box.innerHTML = mine.map(inv => `
-        <div class="glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border border-purple-400/40">
-          <span class="text-sm">دعوة مذاكرة من <strong>${escapeHtml(inv.fromName)}</strong></span>
-          <div class="flex gap-2">
-            <button onclick="respondInvite('${inv.id}', true)" class="px-3 py-1 rounded-xl bg-emerald-500 text-black text-xs font-bold">قبول</button>
-            <button onclick="respondInvite('${inv.id}', false)" class="px-3 py-1 rounded-xl bg-white/15 text-xs">رفض</button>
-          </div>
-        </div>
-      `).join('');
     }
 
     function renderActiveStudiers() {
@@ -857,22 +933,22 @@
         const isActive = u.activityStatus === 'active' || u.isStudying;
         const isAfk = u.activityStatus === 'afk' || (!isActive && (now - (u.lastInteractionAt || u.lastSeen || 0) > AFK_THRESHOLD_MS));
         const dotClass = isActive ? 'bg-emerald-400' : (isAfk ? 'bg-amber-400' : 'bg-sky-400');
-        const label = isActive ? 'نشط (يذاكر الآن)' : (isAfk ? 'AFK' : 'متصل (غير نشط الآن)');
-        const inviteTarget = (u.discordId || u.id || u.name || '').toLowerCase();
+        const label = isActive ? 'نشط (يذاكر الآن)' : (isAfk ? 'AFK' : 'متصل');
+        const target = norm(u.id || u.name);
         return `
           <div class="rounded-2xl bg-black/30 border border-white/10 p-4 flex items-center justify-between gap-3">
             <div class="space-y-1">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full ${dotClass}"></span>
-                <span class="font-bold text-sm">${escapeHtml(u.name || 'مستخدم')}</span>
+                <span class="font-bold text-sm">${escapeHtml(u.name || u.id)}</span>
               </div>
               <div class="text-xs text-white/65">${label}</div>
               <div class="text-[11px] ${u.discordActive ? 'text-indigo-300' : 'text-white/45'}">
-                ديسكورد: ${u.discordActive ? 'نشط' : 'غير نشط'}${u.discordId ? ' · ' + escapeHtml(u.discordId) : ''}
+                ديسكورد: ${u.discordActive ? 'نشط' : 'غير نشط'}
               </div>
             </div>
-            ${(!currentUser || u.id !== currentUser.id) ? `
-              <button onclick="quickInvite('${escapeHtml(inviteTarget)}')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-purple-600 text-xs font-semibold">
+            ${(!currentUser || norm(u.id) !== norm(currentUser.id)) ? `
+              <button onclick="sendStudyInvite('${escapeHtml(target)}')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-violet-600 text-xs font-semibold">
                 دعوة
               </button>` : ''}
           </div>
@@ -881,7 +957,7 @@
     }
 
     function addTask() {
-      if (!currentUser) return openWelcomeOverlay();
+      if (!currentUser) return;
       const input = document.getElementById('taskInput');
       const title = (input.value || '').trim();
       if (!title) return;
@@ -909,7 +985,7 @@
       ul.innerHTML = tasks.map(t => `
         <li class="rounded-2xl bg-black/30 border border-white/10 px-4 py-2.5 flex items-center justify-between gap-2">
           <label class="flex items-center gap-3 cursor-pointer">
-            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="accent-emerald-500" />
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="accent-emerald-400" />
             <span class="${t.done ? 'line-through text-white/45' : ''}">${escapeHtml(t.title)}</span>
           </label>
           <span class="text-xs text-white/45">${escapeHtml(t.by || '')}</span>
@@ -941,7 +1017,7 @@
           users: mergedUsers,
           tasks: Array.isArray(remote.tasks) ? remote.tasks : sharedState.tasks,
           sessions: Array.isArray(remote.sessions) ? remote.sessions : sharedState.sessions,
-          invites: Array.isArray(remote.invites) ? remote.invites : sharedState.invites,
+          invites: mergeInvites(remote.invites || [], sharedState.invites || []),
           peerReviews: Array.isArray(remote.peerReviews) ? remote.peerReviews : sharedState.peerReviews
         };
 
@@ -961,6 +1037,7 @@
       renderPeerReviewsSummary();
       renderActiveStudiers();
       renderIncomingInvites();
+      renderOutgoingInvites();
       renderTasks();
     }
 
@@ -970,14 +1047,17 @@
       const savedKey = localStorage.getItem('study_auth_user_key');
       if (savedKey && sharedState.users[savedKey]) {
         currentUser = sharedState.users[savedKey];
-        dismissWelcomeOverlay();
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
         renderHeader();
         renderActivityIndicators();
         await syncNow(true);
-      } else {
-        openWelcomeOverlay();
+        if (!leadersShownOnce) {
+          leadersShownOnce = true;
+          showLeadersPopup();
+        }
       }
-      setInterval(() => syncNow(Boolean(currentUser)), 4000);
+      setInterval(() => syncNow(Boolean(currentUser)), 3000);
     })();
   </script>
 </body>
