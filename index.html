@@ -3,115 +3,257 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ذاكر مع الشباب — Glass Study</title>
+  <title>ذاكر مع الشباب — Spatial Glass</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --glass-bg: rgba(16, 20, 36, 0.56);
-      --glass-border: rgba(255, 255, 255, 0.14);
+    @property --angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
     }
+
+    :root {
+      --bg-0: #05070e;
+      --bg-1: #0c1020;
+      --violet: #8b5cf6;
+      --cyan: #22d3ee;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --surface: color-mix(in srgb, #12172b 68%, transparent);
+      --surface-strong: color-mix(in srgb, #18203c 78%, transparent);
+      --line: color-mix(in srgb, #ffffff 16%, transparent);
+      --line-glow: color-mix(in srgb, var(--cyan) 32%, transparent);
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      background:
-        radial-gradient(circle at 12% 15%, rgba(139, 92, 246, 0.34), transparent 38%),
-        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.22), transparent 40%),
-        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.18), transparent 45%),
-        #070911;
+      margin: 0;
+      min-height: 100dvh;
       color: #f8fafc;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg-0);
+      overflow-x: hidden;
     }
-    .glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(26px) saturate(150%);
-      -webkit-backdrop-filter: blur(26px) saturate(150%);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+    /* خلفية إضاءة محيطية ناعمة */
+    .ambient-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(900px 600px at 10% 10%, color-mix(in srgb, var(--violet) 26%, transparent), transparent 60%),
+        radial-gradient(760px 540px at 90% 16%, color-mix(in srgb, var(--cyan) 18%, transparent), transparent 62%),
+        radial-gradient(820px 620px at 50% 100%, color-mix(in srgb, var(--emerald) 16%, transparent), transparent 65%),
+        linear-gradient(180deg, var(--bg-1), var(--bg-0));
+      filter: saturate(1.2);
     }
-    .glass-modal-leaders {
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(15, 23, 42, 0.72));
-      backdrop-filter: blur(34px) saturate(180%);
-      -webkit-backdrop-filter: blur(34px) saturate(180%);
-      border: 1px solid rgba(167, 243, 208, 0.28);
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+
+    .ambient-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 35%, black 25%, transparent 82%);
+    }
+
+    /* زجاج سائل متعدد الطبقات */
+    .liquid-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow:
+        0 24px 80px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    @supports (backdrop-filter: blur(28px)) {
+      .liquid-card {
+        backdrop-filter: blur(30px) saturate(165%);
+        -webkit-backdrop-filter: blur(30px) saturate(165%);
+      }
+    }
+
+    .liquid-card::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: conic-gradient(
+        from var(--angle),
+        transparent 20%,
+        color-mix(in srgb, var(--cyan) 55%, transparent) 42%,
+        color-mix(in srgb, var(--violet) 60%, transparent) 64%,
+        transparent 85%
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0.35;
+      pointer-events: none;
+      animation: borderSpin 14s linear infinite;
+    }
+
+    @keyframes borderSpin {
+      to { --angle: 360deg; }
+    }
+
+    /* نافذة الأوائل اليوم: تصميم زجاجي بلوري مختلف تماماً (Frost Aurora) */
+    .aurora-modal {
+      background:
+        radial-gradient(120% 90% at 0% 0%, rgba(52, 211, 153, 0.24), transparent 55%),
+        radial-gradient(120% 90% at 100% 100%, rgba(56, 189, 248, 0.22), transparent 55%),
+        rgba(10, 18, 28, 0.78);
+      backdrop-filter: blur(38px) saturate(185%);
+      -webkit-backdrop-filter: blur(38px) saturate(185%);
+      border: 1px solid rgba(110, 231, 183, 0.34);
+      border-radius: 34px;
+      box-shadow: 0 36px 110px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .glass-input {
+      background: rgba(6, 10, 20, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 12px 14px;
+      color: #fff;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .glass-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      box-shadow: 0 10px 30px rgba(124, 58, 237, 0.35);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    /* حلقة المؤقت الدائرية */
+    .timer-ring {
+      --progress: 100%;
+      width: 240px;
+      height: 240px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background:
+        conic-gradient(var(--cyan) var(--progress), rgba(255,255,255,0.08) 0);
+      padding: 8px;
+      box-shadow: 0 0 50px rgba(34, 211, 238, 0.15);
+    }
+    .timer-ring-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: rgba(9, 13, 25, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* تخطيط واسع متوازن للشاشات الكبيرة */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .col-span-timer { grid-column: span 12; }
+    .col-span-side  { grid-column: span 12; }
+    @media (min-width: 1024px) {
+      .col-span-timer { grid-column: span 7; }
+      .col-span-side  { grid-column: span 5; }
     }
   </style>
 </head>
-<body class="min-h-screen p-4 sm:p-6">
+<body class="p-4 sm:p-6 lg:p-8">
+  <div class="ambient-stage"></div>
+  <div class="ambient-grid"></div>
 
   <!-- إشعارات جانبية للـ AFK والدعوات -->
   <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2.5 max-w-xs w-full pointer-events-none"></div>
 
-  <!-- 1) شاشة تسجيل الدخول الزجاجية الحديثة (بدون زائر) -->
-  <div id="loginScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/65 backdrop-blur-xl">
-    <div class="glass w-full max-w-md rounded-[2rem] p-7 space-y-5">
-      <div class="text-center space-y-1.5">
-        <div class="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-400 flex items-center justify-center text-2xl font-black text-slate-950 shadow-lg">
+  <!-- 1) شاشة تسجيل الدخول الزجاجية -->
+  <div id="loginScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/70 backdrop-blur-2xl">
+    <div class="liquid-card w-full max-w-md p-7 sm:p-8 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="mx-auto w-16 h-16 rounded-3xl bg-gradient-to-tr from-violet-600 via-cyan-400 to-emerald-300 flex items-center justify-center text-slate-950 text-2xl font-black shadow-xl">
           ✦
         </div>
         <h1 class="text-2xl font-black tracking-tight">تسجيل الدخول</h1>
-        <p class="text-xs text-white/60">ادخل باسمك وكلمة المرور لبدء المذاكرة والمزامنة</p>
+        <p class="text-xs text-white/65">ادخل بحسابك للوصول إلى مساحة المذاكرة والمزامنة اللحظية</p>
       </div>
 
       <div id="loginErrorMsg" class="text-center text-xs text-rose-300 min-h-[1rem]"></div>
 
       <div class="space-y-3">
-        <input id="loginNameInput" type="text" placeholder="اسم المستخدم"
-          class="w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm outline-none focus:border-violet-400" />
-        <input id="loginPasswordInput" type="password" placeholder="كلمة المرور"
-          class="w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm outline-none focus:border-violet-400" />
-        <div class="grid grid-cols-2 gap-2.5">
-          <input id="loginAvatarInput" type="url" placeholder="رابط الصورة (اختياري)"
-            class="w-full rounded-2xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs outline-none focus:border-violet-400" />
-          <input id="loginDiscordInput" type="text" placeholder="Discord ID (اختياري)"
-            class="w-full rounded-2xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs outline-none focus:border-violet-400" />
+        <input id="loginNameInput" type="text" placeholder="اسم المستخدم" class="glass-input w-full text-sm" />
+        <input id="loginPasswordInput" type="password" placeholder="كلمة المرور" class="glass-input w-full text-sm" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="loginAvatarInput" type="url" placeholder="رابط الصورة (اختياري)" class="glass-input w-full text-xs" />
+          <input id="loginDiscordInput" type="text" placeholder="Discord ID (اختياري)" class="glass-input w-full text-xs" />
         </div>
-        <label class="flex items-center gap-2 text-xs text-white/80 pt-1 cursor-pointer">
-          <input id="loginDiscordActiveInput" type="checkbox" class="rounded accent-violet-500" />
+        <label class="flex items-center gap-2 text-xs text-white/80 cursor-pointer pt-1">
+          <input id="loginDiscordActiveInput" type="checkbox" class="rounded accent-cyan-400" />
           نشط الآن على ديسكورد
         </label>
       </div>
 
-      <button onclick="handleLoginOrRegister()"
-        class="w-full py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-500 hover:opacity-95 font-bold text-sm shadow-lg">
+      <button onclick="handleLoginOrRegister()" class="btn-primary w-full py-3.5 rounded-2xl font-black text-sm text-white">
         دخول
       </button>
     </div>
   </div>
 
   <!-- 2) نافذة منبثقة زجاجية مختلفة للأوائل اليوم (مع زر إخفاء) -->
-  <div id="leadersPopup" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-md">
-    <div class="glass-modal-leaders w-full max-w-3xl rounded-[2.2rem] p-6 sm:p-7 space-y-5">
-      <div class="flex items-center justify-between gap-3 border-b border-white/15 pb-4">
+  <div id="leadersPopup" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+    <div class="aurora-modal w-full max-w-4xl p-6 sm:p-8 space-y-5">
+      <div class="flex items-center justify-between gap-3 border-b border-emerald-200/20 pb-4">
         <div class="flex items-center gap-3">
-          <span class="w-10 h-10 rounded-2xl bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center text-emerald-300 font-black">
+          <span class="w-12 h-12 rounded-2xl bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center text-2xl">
             🏆
           </span>
           <div>
-            <h2 class="text-xl font-black">أوائل المجموعة اليوم</h2>
-            <p class="text-xs text-white/65">الصورة، ساعات اليوم، وفترة المذاكرة (من كام لكام)</p>
+            <h2 class="text-xl sm:text-2xl font-black text-emerald-100">أوائل المجموعة اليوم</h2>
+            <p class="text-xs text-emerald-100/70">الصورة، ساعات اليوم، وفترة المذاكرة (من كام لكام)</p>
           </div>
         </div>
         <button onclick="hideLeadersPopup()"
-          class="px-4 py-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs sm:text-sm font-bold">
+          class="px-4 py-2.5 rounded-2xl bg-emerald-300/20 hover:bg-emerald-300/30 border border-emerald-200/40 text-emerald-100 text-xs sm:text-sm font-black">
           إخفاء ✕
         </button>
       </div>
 
-      <div id="leaderboardTodayList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+      <div id="leaderboardTodayList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 max-h-[62vh] overflow-y-auto pr-1"></div>
     </div>
   </div>
 
   <!-- الواجهة الرئيسية -->
-  <div id="mainApp" class="max-w-6xl mx-auto space-y-5 hidden">
+  <div id="mainApp" class="max-w-[1380px] mx-auto space-y-5 hidden">
 
     <!-- الشريط العلوي -->
-    <header class="glass rounded-[2rem] px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <img id="avatarImg" src="" alt="" class="w-11 h-11 rounded-2xl object-cover hidden border border-white/25" />
-        <div id="avatarBadge" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-400 flex items-center justify-center font-black text-slate-950"></div>
+    <header class="liquid-card px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <img id="avatarImg" src="" alt="" class="w-12 h-12 rounded-2xl object-cover hidden border border-cyan-300/40" />
+        <div id="avatarBadge" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-400 flex items-center justify-center font-black text-slate-950 text-lg"></div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <span id="headerUserName" class="font-bold text-sm sm:text-base"></span>
-            <span id="syncBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            <span id="headerUserName" class="font-black text-base sm:text-lg"></span>
+            <span id="syncBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-300/30">
               متصل بـ Vercel لايف
             </span>
             <span id="weekResetBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-white/75"></span>
@@ -121,159 +263,162 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="showLeadersPopup()" class="px-3.5 py-2 rounded-2xl bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-300/30 text-emerald-200 text-xs sm:text-sm font-semibold">
+        <button onclick="showLeadersPopup()" class="px-4 py-2 rounded-2xl bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-300/35 text-emerald-200 text-xs sm:text-sm font-bold">
           أوائل اليوم
         </button>
-        <button onclick="logoutUser()" class="px-3.5 py-2 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs sm:text-sm">
+        <button onclick="logoutUser()" class="px-4 py-2 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-200 text-xs sm:text-sm">
           خروج
         </button>
-        <button onclick="syncNow(true)" class="px-3.5 py-2 rounded-2xl bg-violet-600 hover:bg-violet-500 text-xs sm:text-sm font-semibold">
+        <button onclick="syncNow(true)" class="btn-primary px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold">
           مزامنة
         </button>
       </div>
     </header>
 
-    <!-- الدعوات الواردة + الدعوات المرسلة -->
+    <!-- الدعوات الواردة والمرسلة -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div id="incomingInvitesBox" class="space-y-2"></div>
       <div id="outgoingInvitesBox" class="space-y-2"></div>
     </div>
 
-    <!-- كارت المؤقت + قائمة الحالة -->
-    <section class="glass rounded-[2rem] p-6 space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/20 text-violet-200 text-xs font-semibold">
-            وقت المذاكرة والتركيز
-          </span>
-          <p id="roundLabel" class="text-xs text-white/60 mt-2">الجولة 1 من 4</p>
+    <!-- Bento Grid: المؤقت + الكيرف -->
+    <div class="bento-grid">
+      <section class="liquid-card col-span-timer p-6 sm:p-7 flex flex-col justify-between gap-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200 text-xs font-bold">
+              جلسة التركيز العميق
+            </span>
+            <p id="roundLabel" class="text-xs text-white/60 mt-2">الجولة 1 من 4</p>
+          </div>
+
+          <div class="flex items-center gap-2 bg-black/40 border border-white/15 rounded-2xl px-3 py-1.5">
+            <span class="text-xs text-white/70">حالتك:</span>
+            <select id="timerActivitySelect" onchange="setActivityStatus(this.value)"
+              class="bg-transparent text-xs sm:text-sm font-bold text-white outline-none">
+              <option value="active" class="bg-slate-900">نشط (أذاكر الآن)</option>
+              <option value="idle" class="bg-slate-900">متصل (غير نشط الآن)</option>
+              <option value="afk" class="bg-slate-900">AFK</option>
+              <option value="offline" class="bg-slate-900">غير نشط</option>
+            </select>
+          </div>
         </div>
 
-        <div class="flex items-center gap-2 bg-black/35 border border-white/15 rounded-2xl p-1.5">
-          <span class="text-xs text-white/70 px-2">حالتك:</span>
-          <select id="timerActivitySelect" onchange="setActivityStatus(this.value)"
-            class="bg-transparent text-xs sm:text-sm font-semibold text-white outline-none px-2 py-1 rounded-xl">
-            <option value="active" class="bg-slate-900">نشط (أذاكر الآن)</option>
-            <option value="idle" class="bg-slate-900">متصل (غير نشط الآن)</option>
-            <option value="afk" class="bg-slate-900">AFK</option>
-            <option value="offline" class="bg-slate-900">غير نشط</option>
-          </select>
+        <div class="flex flex-col items-center gap-5">
+          <div id="timerRing" class="timer-ring">
+            <div class="timer-ring-inner">
+              <div id="timerDisplay" class="text-5xl font-black tracking-wider tabular-nums">25:00</div>
+              <span id="timerModeTag" class="text-[11px] text-cyan-300/80 mt-1">تركيز</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 w-full max-w-xl">
+            <label class="rounded-2xl bg-black/35 border border-white/10 p-3 text-center text-xs text-white/70">
+              مذاكرة (د)
+              <input id="focusMinutesInput" type="number" min="1" max="180" value="25" onchange="applyTimerSettings()"
+                class="glass-input mt-2 w-full text-center font-bold" />
+            </label>
+            <label class="rounded-2xl bg-black/35 border border-white/10 p-3 text-center text-xs text-white/70">
+              بريك (د)
+              <input id="breakMinutesInput" type="number" min="1" max="60" value="5" onchange="applyTimerSettings()"
+                class="glass-input mt-2 w-full text-center font-bold" />
+            </label>
+            <label class="rounded-2xl bg-black/35 border border-white/10 p-3 text-center text-xs text-white/70">
+              الجولات
+              <input id="roundsInput" type="number" min="1" max="12" value="4" onchange="applyTimerSettings()"
+                class="glass-input mt-2 w-full text-center font-bold" />
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="toggleTimerBtn" onclick="toggleTimer()" class="btn-primary px-7 py-3 rounded-2xl font-black text-sm">
+              تشغيل التايمر
+            </button>
+            <button onclick="resetTimer()" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-sm">إعادة ضبط</button>
+            <button onclick="playBell()" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-sm">رن الجرس</button>
+          </div>
         </div>
-      </div>
 
-      <div class="text-center py-2">
-        <div id="timerDisplay" class="text-6xl sm:text-7xl font-black tracking-wider tabular-nums">25:00</div>
-      </div>
-
-      <div class="grid grid-cols-3 gap-3 max-w-xl mx-auto">
-        <label class="glass rounded-2xl p-3 text-center text-xs text-white/70">
-          مدة المذاكرة (دقيقة)
-          <input id="focusMinutesInput" type="number" min="1" max="180" value="25" onchange="applyTimerSettings()"
-            class="mt-2 w-full bg-black/35 border border-white/15 rounded-xl px-2 py-1.5 text-center text-white font-bold outline-none" />
-        </label>
-        <label class="glass rounded-2xl p-3 text-center text-xs text-white/70">
-          مدة البريك (دقيقة)
-          <input id="breakMinutesInput" type="number" min="1" max="60" value="5" onchange="applyTimerSettings()"
-            class="mt-2 w-full bg-black/35 border border-white/15 rounded-xl px-2 py-1.5 text-center text-white font-bold outline-none" />
-        </label>
-        <label class="glass rounded-2xl p-3 text-center text-xs text-white/70">
-          عدد الجولات
-          <input id="roundsInput" type="number" min="1" max="12" value="4" onchange="applyTimerSettings()"
-            class="mt-2 w-full bg-black/35 border border-white/15 rounded-xl px-2 py-1.5 text-center text-white font-bold outline-none" />
-        </label>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <button id="toggleTimerBtn" onclick="toggleTimer()"
-          class="px-6 py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-500 font-bold text-sm">
-          تشغيل التايمر
-        </button>
-        <button onclick="resetTimer()" class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-sm">إعادة ضبط</button>
-        <button onclick="playBell()" class="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-sm">رن الجرس</button>
-      </div>
-
-      <div class="rounded-2xl bg-black/30 border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div class="flex items-center gap-2">
-          <span id="myActivityDot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-          <span id="myActivityText">حالتك في المؤقت: متصل</span>
+        <div class="rounded-2xl bg-black/35 border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2">
+            <span id="myActivityDot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+            <span id="myActivityText">حالتك في المؤقت: متصل</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="myDiscordDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+            <span id="myDiscordText">ديسكورد: غير نشط</span>
+            <button onclick="toggleDiscordPresence()" class="px-3 py-1 rounded-xl bg-indigo-500/30 hover:bg-indigo-500/45 border border-indigo-300/30 text-indigo-100">
+              تبديل ديسكورد
+            </button>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <span id="myDiscordDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-          <span id="myDiscordText">ديسكورد: غير نشط</span>
-          <button onclick="toggleDiscordPresence()" class="px-2.5 py-1 rounded-xl bg-indigo-600/80 hover:bg-indigo-500 text-white">
-            تبديل حالة ديسكورد
-          </button>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- كيرف أيام الأسبوع لكل شخص -->
-    <section class="glass rounded-[2rem] p-6 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-bold">كيرف أيام الأسبوع</h2>
-          <p class="text-xs text-white/60">ساعات المذاكرة من السبت للجمعة (يتصفر أسبوعياً)</p>
+      <!-- كيرف أيام الأسبوع لكل شخص -->
+      <section class="liquid-card col-span-side p-6 sm:p-7 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <h2 class="text-lg font-black">كيرف أيام الأسبوع</h2>
+            <p class="text-xs text-white/60">ساعات كل شخص من السبت للجمعة (يتصفر أسبوعياً)</p>
+          </div>
+          <select id="curveUserSelect" onchange="renderWeeklyCurve()" class="glass-input text-xs sm:text-sm py-2"></select>
         </div>
-        <select id="curveUserSelect" onchange="renderWeeklyCurve()"
-          class="rounded-2xl border border-white/15 bg-black/40 px-3.5 py-2 text-sm text-white outline-none"></select>
-      </div>
-      <div id="weeklyCurveContainer" class="rounded-2xl bg-black/30 border border-white/10 p-4"></div>
-    </section>
+        <div id="weeklyCurveContainer" class="rounded-2xl bg-black/35 border border-white/10 p-4 flex-1 flex items-center"></div>
+      </section>
+    </div>
 
     <!-- اللي بيذاكروا دلوقتي + إرسال دعوة -->
-    <section class="glass rounded-[2rem] p-6 space-y-4">
+    <section class="liquid-card p-6 sm:p-7 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold">اللي بيذاكروا دلوقتي</h2>
-          <p class="text-xs text-white/60">اختر شخصاً أو اكتب اسمه/Discord ID لإرسال دعوة فورية</p>
+          <h2 class="text-lg font-black">اللي بيذاكروا دلوقتي</h2>
+          <p class="text-xs text-white/60">حالة المؤقت + ديسكورد + إرسال دعوة فورية</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <input id="inviteTargetInput" type="text" placeholder="اسم أو Discord ID"
-            class="rounded-2xl border border-white/15 bg-black/35 px-3.5 py-2 text-sm text-white outline-none focus:border-violet-400" />
-          <button onclick="sendStudyInvite()" class="rounded-2xl bg-violet-600 hover:bg-violet-500 px-4 py-2 text-sm font-semibold">
+          <input id="inviteTargetInput" type="text" placeholder="اسم أو Discord ID" class="glass-input text-sm py-2.5" />
+          <button onclick="sendStudyInvite()" class="btn-primary px-5 py-2.5 rounded-2xl text-sm font-bold">
             إرسال دعوة
           </button>
         </div>
       </div>
-      <div id="activeStudiersList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <div id="activeStudiersList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
     </section>
 
-    <!-- سجل التقييم اليومي (الأعضاء يقيمون بعضهم فقط) -->
-    <section class="glass rounded-[2rem] p-6 space-y-4">
-      <div>
-        <h2 class="text-lg font-bold">سجل التقييم اليومي</h2>
-        <p class="text-xs text-white/60">تقييم الأعضاء لبعضهم فقط — يتجمع ويتصفر تلقائياً كل أسبوع</p>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <select id="reviewTargetSelect" class="rounded-2xl border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none"></select>
-        <select id="reviewScoreSelect" class="rounded-2xl border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none">
-          <option value="5">5 / 5 ممتاز</option>
-          <option value="4">4 / 5 جيد جداً</option>
-          <option value="3">3 / 5 مقبول</option>
-          <option value="2">2 / 5 ضعيف</option>
-          <option value="1">1 / 5 يحتاج التزام</option>
-        </select>
-        <input id="reviewNoteInput" type="text" placeholder="ملاحظة اليوم..."
-          class="rounded-2xl border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none" />
-        <button onclick="submitPeerReview()" class="rounded-2xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-sm font-semibold">
-          إرسال التقييم
-        </button>
-      </div>
-      <div id="peerReviewsSummary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-    </section>
+    <!-- التقييم اليومي + المهام -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <section class="liquid-card lg:col-span-7 p-6 sm:p-7 space-y-4">
+        <div>
+          <h2 class="text-lg font-black">سجل التقييم اليومي</h2>
+          <p class="text-xs text-white/60">تقييم الأعضاء لبعضهم فقط — يتجمع ويتصفر أسبوعياً</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <select id="reviewTargetSelect" class="glass-input text-xs sm:text-sm py-2.5"></select>
+          <select id="reviewScoreSelect" class="glass-input text-xs sm:text-sm py-2.5">
+            <option value="5">5 / 5 ممتاز</option>
+            <option value="4">4 / 5 جيد جداً</option>
+            <option value="3">3 / 5 مقبول</option>
+            <option value="2">2 / 5 ضعيف</option>
+            <option value="1">1 / 5 يحتاج التزام</option>
+          </select>
+          <input id="reviewNoteInput" type="text" placeholder="ملاحظة اليوم..." class="glass-input text-xs sm:text-sm py-2.5" />
+          <button onclick="submitPeerReview()" class="rounded-2xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-300/35 text-emerald-100 font-bold text-sm py-2.5">
+            تقييم
+          </button>
+        </div>
+        <div id="peerReviewsSummary" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
 
-    <!-- المهام -->
-    <section class="glass rounded-[2rem] p-6 space-y-4">
-      <h2 class="text-lg font-bold">مهام المذاكرة المشتركة</h2>
-      <div class="flex gap-2">
-        <input id="taskInput" type="text" placeholder="اكتب مهمة جديدة..."
-          class="flex-1 rounded-2xl border border-white/15 bg-black/35 px-4 py-2 text-sm outline-none focus:border-violet-400" />
-        <button onclick="addTask()" class="rounded-2xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-sm font-semibold">
-          إضافة
-        </button>
-      </div>
-      <ul id="tasksList" class="space-y-2"></ul>
-    </section>
+      <section class="liquid-card lg:col-span-5 p-6 sm:p-7 space-y-4">
+        <h2 class="text-lg font-black">مهام المذاكرة المشتركة</h2>
+        <div class="flex gap-2">
+          <input id="taskInput" type="text" placeholder="اكتب مهمة جديدة..." class="glass-input flex-1 text-sm py-2.5" />
+          <button onclick="addTask()" class="rounded-2xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-300/35 text-emerald-100 px-4 py-2.5 text-sm font-bold">
+            إضافة
+          </button>
+        </div>
+        <ul id="tasksList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></ul>
+      </section>
+    </div>
   </div>
 
   <script>
@@ -304,15 +449,10 @@
       }, { passive: true });
     });
 
-    function escapeHtml(str = '') {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function norm(v = '') {
-      return String(v).trim().replace(/^@/, '').toLowerCase();
-    }
+    const escapeHtml = (str = '') => String(str).replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+    const norm = (v = '') => String(v).trim().replace(/^@/, '').toLowerCase();
 
     async function hashPassword(pw) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pw)));
@@ -330,20 +470,17 @@
       return `${d.getUTCFullYear()}-W${todayKey(d)}`;
     }
 
-    function formatClock(ts) {
-      if (!ts) return '--:--';
-      return new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
-    }
+    const formatClock = ts => ts ? new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '--:--';
 
-    function showToast(title, text, accent = 'border-violet-400/50 text-violet-200') {
+    function showToast(title, text, accent = 'border-cyan-300/45 text-cyan-200') {
       const c = document.getElementById('toastContainer');
       const id = 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
       const el = document.createElement('div');
       el.id = id;
-      el.className = `pointer-events-auto glass rounded-2xl border ${accent} p-3.5 shadow-2xl space-y-1`;
+      el.className = `pointer-events-auto liquid-card border ${accent} p-3.5 space-y-1`;
       el.innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold">${escapeHtml(title)}</span>
+          <span class="text-xs font-black">${escapeHtml(title)}</span>
           <button onclick="document.getElementById('${id}')?.remove()" class="text-xs text-white/60">✕</button>
         </div>
         <p class="text-xs text-white/85">${escapeHtml(text)}</p>
@@ -430,14 +567,11 @@
       [...remoteList, ...localList].forEach(inv => {
         if (!inv || !inv.id) return;
         const prev = map.get(inv.id);
-        if (!prev) {
-          map.set(inv.id, inv);
-        } else {
+        if (!prev) map.set(inv.id, inv);
+        else {
           const prevRank = prev.status === 'pending' ? 0 : 1;
           const nextRank = inv.status === 'pending' ? 0 : 1;
-          if (nextRank > prevRank || (inv.respondedAt || 0) > (prev.respondedAt || 0)) {
-            map.set(inv.id, inv);
-          }
+          if (nextRank > prevRank || (inv.respondedAt || 0) > (prev.respondedAt || 0)) map.set(inv.id, inv);
         }
       });
       return Array.from(map.values()).slice(-60);
@@ -450,17 +584,16 @@
       if (!target) return showToast('تنبيه', 'اكتب اسم الشخص أو Discord ID أولاً');
 
       sharedState.invites = sharedState.invites || [];
-      const inv = {
+      sharedState.invites.push({
         id: 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
         fromId: norm(currentUser.id),
         fromName: currentUser.name,
         toTarget: target,
         status: 'pending',
         createdAt: Date.now()
-      };
-      sharedState.invites.push(inv);
+      });
       if (!presetTarget && input) input.value = '';
-      showToast('تم الإرسال', `تم إرسال دعوة مذاكرة إلى ${target}`, 'border-emerald-400/50 text-emerald-200');
+      showToast('تم الإرسال', `تم إرسال دعوة مذاكرة إلى ${target}`, 'border-emerald-300/50 text-emerald-200');
       syncNow(true);
     }
 
@@ -482,16 +615,14 @@
       const mine = (sharedState.invites || []).filter(
         i => i.status === 'pending' && norm(i.fromId) !== norm(currentUser.id) && myKeys.includes(norm(i.toTarget))
       );
-
       mine.forEach(inv => {
         if (!notifiedInviteIds.has(inv.id)) {
           notifiedInviteIds.add(inv.id);
-          showToast('دعوة مذاكرة جديدة', `دعوة من ${inv.fromName}`, 'border-purple-400/60 text-purple-200');
+          showToast('دعوة مذاكرة جديدة', `دعوة من ${inv.fromName}`, 'border-violet-300/60 text-violet-200');
         }
       });
-
       box.innerHTML = mine.map(inv => `
-        <div class="glass rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border border-violet-400/40">
+        <div class="liquid-card px-4 py-3 flex items-center justify-between gap-3 border-violet-300/40">
           <span class="text-sm">دعوة من <strong>${escapeHtml(inv.fromName)}</strong></span>
           <div class="flex gap-2">
             <button onclick="respondInvite('${inv.id}', true)" class="px-3 py-1 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black">قبول</button>
@@ -504,13 +635,12 @@
     function renderOutgoingInvites() {
       const box = document.getElementById('outgoingInvitesBox');
       if (!currentUser) { box.innerHTML = ''; return; }
-      const sent = (sharedState.invites || []).filter(i => norm(i.fromId) === norm(currentUser.id)).slice(-3).reverse();
+      const sent = (sharedState.invites || []).filter(i => norm(i.fromId) === norm(currentUser.id)).slice(-2).reverse();
       box.innerHTML = sent.map(inv => {
-        const badge = inv.status === 'accepted'
-          ? 'text-emerald-300' : (inv.status === 'declined' ? 'text-rose-300' : 'text-amber-300');
+        const badge = inv.status === 'accepted' ? 'text-emerald-300' : (inv.status === 'declined' ? 'text-rose-300' : 'text-amber-300');
         const label = inv.status === 'accepted' ? 'تم القبول' : (inv.status === 'declined' ? 'مرفوضة' : 'قيد الانتظار');
         return `
-          <div class="glass rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+          <div class="liquid-card px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
             <span>دعوة إلى <strong>${escapeHtml(inv.toTarget)}</strong></span>
             <span class="${badge} font-bold">${label}</span>
           </div>
@@ -532,7 +662,7 @@
         const isAfk = isOnline && (u.activityStatus === 'afk' || (now - (u.lastInteractionAt || u.lastSeen || 0) > AFK_THRESHOLD_MS && !u.isStudying));
         if (isAfk && !notifiedAfkUsers.has(u.id)) {
           notifiedAfkUsers.add(u.id);
-          showToast('تنبيه AFK', `${u.name} أصبح AFK الآن`, 'border-amber-400/50 text-amber-200');
+          showToast('تنبيه AFK', `${u.name} أصبح AFK الآن`, 'border-amber-300/55 text-amber-200');
         } else if (!isAfk) {
           notifiedAfkUsers.delete(u.id);
         }
@@ -564,7 +694,7 @@
 
       const rows = Object.values(totals).sort((a, b) => b.seconds - a.seconds);
       if (!rows.length) {
-        box.innerHTML = `<div class="col-span-full rounded-2xl bg-black/30 border border-white/10 p-5 text-sm text-white/65 text-center">
+        box.innerHTML = `<div class="col-span-full rounded-2xl bg-black/30 border border-white/10 p-6 text-sm text-white/70 text-center">
           لا توجد جلسات مسجلة اليوم بعد.
         </div>`;
         return;
@@ -573,16 +703,16 @@
       box.innerHTML = rows.map((r, idx) => {
         const hours = (r.seconds / 3600).toFixed(2);
         const avatarHtml = r.avatarUrl
-          ? `<img src="${escapeHtml(r.avatarUrl)}" alt="" class="w-12 h-12 rounded-2xl object-cover border border-white/25" />`
-          : `<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-950 flex items-center justify-center font-black text-lg">${escapeHtml(r.name.charAt(0))}</div>`;
+          ? `<img src="${escapeHtml(r.avatarUrl)}" alt="" class="w-12 h-12 rounded-2xl object-cover border border-emerald-200/40" />`
+          : `<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-300 to-cyan-400 text-slate-950 flex items-center justify-center font-black text-lg">${escapeHtml(r.name.charAt(0))}</div>`;
         return `
-          <div class="rounded-2xl bg-white/10 border border-white/15 p-4 flex items-center gap-3">
+          <div class="rounded-2xl bg-white/10 border border-emerald-200/20 p-4 flex items-center gap-3">
             <span class="text-xs font-black text-emerald-300">#${idx + 1}</span>
             ${avatarHtml}
             <div class="min-w-0">
               <div class="font-bold text-sm truncate">${escapeHtml(r.name)}</div>
-              <div class="text-xs text-emerald-300 font-semibold">${hours} ساعة اليوم</div>
-              <div class="text-[11px] text-white/65">من ${formatClock(r.startTs)} إلى ${formatClock(r.endTs)}</div>
+              <div class="text-xs text-emerald-300 font-bold">${hours} ساعة اليوم</div>
+              <div class="text-[11px] text-white/70">من ${formatClock(r.startTs)} إلى ${formatClock(r.endTs)}</div>
             </div>
           </div>
         `;
@@ -604,7 +734,7 @@
 
       const selectedId = sel.value;
       if (!selectedId) {
-        container.innerHTML = `<div class="text-sm text-white/50">لا توجد بيانات أسبوعية بعد.</div>`;
+        container.innerHTML = `<div class="text-sm text-white/50 w-full text-center">لا توجد بيانات أسبوعية بعد.</div>`;
         return;
       }
 
@@ -623,24 +753,31 @@
       });
 
       const maxVal = Math.max(1, ...values);
-      const w = 700, h = 190, padX = 36, padY = 24;
-      const points = values.map((v, i) => {
+      const w = 680, h = 230, padX = 36, padY = 30;
+      const coords = values.map((v, i) => {
         const x = padX + (i * (w - padX * 2)) / (values.length - 1);
         const y = h - padY - (v / maxVal) * (h - padY * 2);
-        return `${x},${y}`;
+        return [x, y, v];
       });
 
+      const linePath = coords.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x} ${y}`).join(' ');
+      const areaPath = `${linePath} L ${coords[coords.length - 1][0]} ${h - padY} L ${coords[0][0]} ${h - padY} Z`;
+
       container.innerHTML = `
-        <svg viewBox="0 0 ${w} ${h}" class="w-full h-44 overflow-visible">
-          <polyline fill="none" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round" points="${points.join(' ')}" />
-          ${values.map((v, i) => {
-            const [x, y] = points[i].split(',').map(Number);
-            return `
-              <circle cx="${x}" cy="${y}" r="5" fill="#34d399" />
-              <text x="${x}" y="${y - 10}" text-anchor="middle" fill="#e2e8f0" font-size="11">${v}h</text>
-              <text x="${x}" y="${h - 2}" text-anchor="middle" fill="#94a3b8" font-size="12">${dayNames[i]}</text>
-            `;
-          }).join('')}
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-60 overflow-visible">
+          <defs>
+            <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          <path d="${areaPath}" fill="url(#curveGrad)" />
+          <path d="${linePath}" fill="none" stroke="#22d3ee" stroke-width="3.5" stroke-linecap="round" />
+          ${coords.map(([x, y, v], i) => `
+            <circle cx="${x}" cy="${y}" r="5.5" fill="#34d399" stroke="#090d19" stroke-width="2" />
+            <text x="${x}" y="${y - 12}" text-anchor="middle" fill="#e2e8f0" font-size="11">${v}h</text>
+            <text x="${x}" y="${h - 4}" text-anchor="middle" fill="#94a3b8" font-size="12">${dayNames[i]}</text>
+          `).join('')}
         </svg>
       `;
     }
@@ -650,7 +787,7 @@
       const others = Object.values(sharedState.users || {}).filter(u => !currentUser || u.id !== currentUser.id);
       sel.innerHTML = others.length
         ? others.map(u => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name || u.id)}</option>`).join('')
-        : `<option value="">لا يوجد أعضاء آخرون للتقييم</option>`;
+        : `<option value="">لا يوجد أعضاء آخرون</option>`;
     }
 
     function submitPeerReview() {
@@ -706,7 +843,7 @@
 
       const rows = Object.values(grouped);
       if (!rows.length) {
-        box.innerHTML = `<div class="col-span-full text-sm text-white/50">لا توجد تقييمات أسبوعية مسجلة بعد.</div>`;
+        box.innerHTML = `<div class="col-span-full text-sm text-white/50">لا توجد تقييمات أسبوعية بعد.</div>`;
         return;
       }
 
@@ -714,7 +851,7 @@
         const weekAvg = (g.weekScores.reduce((a, b) => a + b, 0) / g.weekScores.length).toFixed(1);
         const todayAvg = g.todayScores.length ? (g.todayScores.reduce((a, b) => a + b, 0) / g.todayScores.length).toFixed(1) : '—';
         return `
-          <div class="rounded-2xl bg-black/30 border border-white/10 p-4 space-y-1">
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-4 space-y-1">
             <div class="font-bold text-sm">${escapeHtml(g.name)}</div>
             <div class="text-xs text-emerald-300">متوسط الأسبوع: ${weekAvg} / 5 (${g.weekScores.length})</div>
             <div class="text-xs text-white/70">تقييم اليوم: ${todayAvg} / 5</div>
@@ -794,7 +931,12 @@
       document.getElementById('timerDisplay').textContent = formatTime(timerSeconds);
       const totalRounds = Number(document.getElementById('roundsInput').value || 4);
       document.getElementById('roundLabel').textContent = `${isBreak ? 'وقت بريك' : 'الجولة ' + currentRound} من ${totalRounds}`;
+      document.getElementById('timerModeTag').textContent = isBreak ? 'راحة' : (timerRunning ? 'نشط' : 'تركيز');
       document.getElementById('toggleTimerBtn').textContent = timerRunning ? 'إيقاف المؤقت' : 'تشغيل التايمر';
+
+      const totalSec = Math.max(1, Number(document.getElementById(isBreak ? 'breakMinutesInput' : 'focusMinutesInput').value || 25) * 60);
+      const pct = Math.max(0, Math.min(100, (timerSeconds / totalSec) * 100));
+      document.getElementById('timerRing').style.setProperty('--progress', `${pct}%`);
     }
 
     function applyTimerSettings() {
@@ -936,14 +1078,14 @@
         const label = isActive ? 'نشط (يذاكر الآن)' : (isAfk ? 'AFK' : 'متصل');
         const target = norm(u.id || u.name);
         return `
-          <div class="rounded-2xl bg-black/30 border border-white/10 p-4 flex items-center justify-between gap-3">
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-4 flex items-center justify-between gap-3">
             <div class="space-y-1">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full ${dotClass}"></span>
                 <span class="font-bold text-sm">${escapeHtml(u.name || u.id)}</span>
               </div>
               <div class="text-xs text-white/65">${label}</div>
-              <div class="text-[11px] ${u.discordActive ? 'text-indigo-300' : 'text-white/45'}">
+              <div class="text-[11px] ${u.discordActive ? 'text-cyan-300' : 'text-white/45'}">
                 ديسكورد: ${u.discordActive ? 'نشط' : 'غير نشط'}
               </div>
             </div>
@@ -983,7 +1125,7 @@
         return;
       }
       ul.innerHTML = tasks.map(t => `
-        <li class="rounded-2xl bg-black/30 border border-white/10 px-4 py-2.5 flex items-center justify-between gap-2">
+        <li class="rounded-2xl bg-black/35 border border-white/10 px-4 py-2.5 flex items-center justify-between gap-2">
           <label class="flex items-center gap-3 cursor-pointer">
             <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="accent-emerald-400" />
             <span class="${t.done ? 'line-through text-white/45' : ''}">${escapeHtml(t.title)}</span>
@@ -1009,9 +1151,7 @@
         const remote = await resp.json();
 
         const mergedUsers = Object.assign({}, remote.users || {});
-        if (currentUser && sharedState.users[currentUser.id]) {
-          mergedUsers[currentUser.id] = sharedState.users[currentUser.id];
-        }
+        if (currentUser && sharedState.users[currentUser.id]) mergedUsers[currentUser.id] = sharedState.users[currentUser.id];
 
         sharedState = {
           users: mergedUsers,
@@ -1023,11 +1163,11 @@
 
         pruneExpiredWeekData();
         badge.textContent = 'متصل بـ Vercel لايف';
-        badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-300/30';
       } catch (_) {
         pruneExpiredWeekData();
         badge.textContent = 'وضع محلي (أوفلاين)';
-        badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30';
+        badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/30';
       }
 
       checkAndNotifyAfkUsers();
