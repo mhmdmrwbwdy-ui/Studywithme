@@ -1,424 +1,429 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="apple">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ذاكر مع الشباب — Spatial Glass</title>
+  <title>StudyWithMe — Apple Spatial Glass</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @property --angle {
+    @property --swm-angle {
       syntax: "<angle>";
       initial-value: 0deg;
       inherits: false;
     }
 
     :root {
-      --bg-0: #05070e;
-      --bg-1: #0c1020;
-      --violet: #8b5cf6;
-      --cyan: #22d3ee;
-      --emerald: #34d399;
-      --amber: #fbbf24;
-      --rose: #fb7185;
-      --surface: color-mix(in srgb, #12172b 68%, transparent);
-      --surface-strong: color-mix(in srgb, #18203c 78%, transparent);
-      --line: color-mix(in srgb, #ffffff 16%, transparent);
-      --line-glow: color-mix(in srgb, var(--cyan) 32%, transparent);
+      --swm-bg-0: #000000;
+      --swm-bg-1: #090b10;
+      --swm-surface: rgba(17, 18, 22, 0.74);
+      --swm-surface-elevated: rgba(26, 28, 35, 0.86);
+      --swm-ink: #f5f5f7;
+      --swm-muted: #8e8e93;
+      --swm-line: rgba(255, 255, 255, 0.12);
+      --swm-line-strong: rgba(255, 255, 255, 0.24);
+      --swm-accent: #2997ff;
+      --swm-violet: #8b5cf6;
+      --swm-cyan: #22d3ee;
+      --swm-emerald: #34d399;
+      --swm-amber: #fbbf24;
+      --swm-rose: #fb7185;
+      --swm-radius-xl: 32px;
+      --swm-radius-lg: 24px;
+      --swm-radius-md: 16px;
+      --swm-blur: 28px;
     }
 
-    * { box-sizing: border-box; }
+    [data-theme="aurora"] {
+      --swm-accent: #22d3ee;
+      --swm-surface: rgba(12, 20, 34, 0.76);
+      --swm-line: rgba(125, 211, 252, 0.2);
+    }
+
+    [data-theme="emerald"] {
+      --swm-accent: #34d399;
+      --swm-surface: rgba(10, 24, 21, 0.76);
+      --swm-line: rgba(110, 231, 183, 0.2);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    }
 
     body {
       margin: 0;
       min-height: 100dvh;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-      background: var(--bg-0);
+      color: var(--swm-ink);
+      background: var(--swm-bg-0);
+      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
-    /* خلفية إضاءة محيطية ناعمة */
-    .ambient-stage {
+    .swm-ambient {
       position: fixed;
       inset: 0;
       z-index: -2;
+      pointer-events: none;
       background:
-        radial-gradient(900px 600px at 10% 10%, color-mix(in srgb, var(--violet) 26%, transparent), transparent 60%),
-        radial-gradient(760px 540px at 90% 16%, color-mix(in srgb, var(--cyan) 18%, transparent), transparent 62%),
-        radial-gradient(820px 620px at 50% 100%, color-mix(in srgb, var(--emerald) 16%, transparent), transparent 65%),
-        linear-gradient(180deg, var(--bg-1), var(--bg-0));
-      filter: saturate(1.2);
+        radial-gradient(920px 580px at 12% 8%, rgba(41, 151, 255, 0.17), transparent 60%),
+        radial-gradient(800px 540px at 88% 14%, rgba(139, 92, 246, 0.17), transparent 62%),
+        radial-gradient(860px 640px at 50% 100%, rgba(52, 211, 153, 0.12), transparent 65%),
+        linear-gradient(180deg, var(--swm-bg-1), var(--swm-bg-0));
     }
 
-    .ambient-grid {
+    .swm-grid-mask {
       position: fixed;
       inset: 0;
       z-index: -1;
       pointer-events: none;
       background-image:
-        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(circle at 50% 35%, black 25%, transparent 82%);
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(circle at 50% 30%, #000 20%, transparent 80%);
     }
 
-    /* زجاج سائل متعدد الطبقات */
-    .liquid-card {
+    .swm-nav {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      background: rgba(18, 18, 20, 0.78);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      border-bottom: 1px solid var(--swm-line);
+    }
+
+    .swm-glass {
       position: relative;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      box-shadow:
-        0 24px 80px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      background: var(--swm-surface);
+      border: 1px solid var(--swm-line);
+      border-radius: var(--swm-radius-xl);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: border-color 0.25s ease, transform 0.25s ease;
     }
 
     @supports (backdrop-filter: blur(28px)) {
-      .liquid-card {
-        backdrop-filter: blur(30px) saturate(165%);
-        -webkit-backdrop-filter: blur(30px) saturate(165%);
+      .swm-glass {
+        backdrop-filter: blur(var(--swm-blur)) saturate(165%);
+        -webkit-backdrop-filter: blur(var(--swm-blur)) saturate(165%);
       }
     }
 
-    .liquid-card::before {
+    .swm-glass-glow::before {
       content: "";
       position: absolute;
       inset: -1px;
       border-radius: inherit;
       padding: 1px;
       background: conic-gradient(
-        from var(--angle),
-        transparent 20%,
-        color-mix(in srgb, var(--cyan) 55%, transparent) 42%,
-        color-mix(in srgb, var(--violet) 60%, transparent) 64%,
-        transparent 85%
+        from var(--swm-angle),
+        transparent 25%,
+        rgba(41, 151, 255, 0.45) 48%,
+        rgba(139, 92, 246, 0.45) 70%,
+        transparent 90%
       );
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor;
       mask-composite: exclude;
-      opacity: 0.35;
+      opacity: 0.45;
       pointer-events: none;
-      animation: borderSpin 14s linear infinite;
+      animation: swmSpin 16s linear infinite;
     }
 
-    @keyframes borderSpin {
-      to { --angle: 360deg; }
-    }
+    @keyframes swmSpin { to { --swm-angle: 360deg; } }
 
-    /* نافذة الأوائل اليوم: تصميم زجاجي بلوري مختلف تماماً (Frost Aurora) */
-    .aurora-modal {
-      background:
-        radial-gradient(120% 90% at 0% 0%, rgba(52, 211, 153, 0.24), transparent 55%),
-        radial-gradient(120% 90% at 100% 100%, rgba(56, 189, 248, 0.22), transparent 55%),
-        rgba(10, 18, 28, 0.78);
-      backdrop-filter: blur(38px) saturate(185%);
-      -webkit-backdrop-filter: blur(38px) saturate(185%);
-      border: 1px solid rgba(110, 231, 183, 0.34);
+    .swm-leaders-modal {
+      background: rgba(245, 245, 247, 0.92);
+      color: #1d1d1f;
+      backdrop-filter: saturate(200%) blur(34px);
+      -webkit-backdrop-filter: saturate(200%) blur(34px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
       border-radius: 34px;
-      box-shadow: 0 36px 110px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      box-shadow: 0 36px 110px rgba(0, 0, 0, 0.65);
     }
 
-    .glass-input {
-      background: rgba(6, 10, 20, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 18px;
-      padding: 12px 14px;
-      color: #fff;
+    .swm-input {
+      width: 100%;
+      background: var(--swm-surface-elevated);
+      border: 1px solid var(--swm-line);
+      border-radius: var(--swm-radius-md);
+      padding: 11px 14px;
+      color: var(--swm-ink);
       outline: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .glass-input:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+
+    .swm-input:focus {
+      border-color: var(--swm-accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--swm-accent) 22%, transparent);
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #7c3aed, #06b6d4);
-      box-shadow: 0 10px 30px rgba(124, 58, 237, 0.35);
-      transition: transform 0.18s ease, filter 0.18s ease;
-    }
-    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    .btn-primary:active { transform: scale(0.98); }
-
-    /* حلقة المؤقت الدائرية */
-    .timer-ring {
-      --progress: 100%;
-      width: 240px;
-      height: 240px;
+    .swm-btn-primary {
+      background: var(--swm-accent);
+      color: #ffffff;
       border-radius: 999px;
+      font-weight: 600;
+      transition: transform 0.16s ease, filter 0.2s ease;
+    }
+    .swm-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .swm-btn-primary:active { transform: scale(0.98); }
+
+    .swm-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--swm-line);
+      border-radius: 999px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .swm-pill:hover { background: rgba(255, 255, 255, 0.15); border-color: var(--swm-line-strong); }
+
+    .swm-ring {
+      --progress: 100%;
+      width: 236px;
+      height: 236px;
+      border-radius: 999px;
+      padding: 7px;
       display: grid;
       place-items: center;
-      background:
-        conic-gradient(var(--cyan) var(--progress), rgba(255,255,255,0.08) 0);
-      padding: 8px;
-      box-shadow: 0 0 50px rgba(34, 211, 238, 0.15);
+      background: conic-gradient(var(--swm-accent) var(--progress), rgba(255, 255, 255, 0.09) 0);
+      box-shadow: 0 0 48px color-mix(in srgb, var(--swm-accent) 20%, transparent);
     }
-    .timer-ring-inner {
+
+    .swm-ring-core {
       width: 100%;
       height: 100%;
       border-radius: 999px;
-      background: rgba(9, 13, 25, 0.9);
+      background: rgba(9, 10, 14, 0.92);
+      border: 1px solid var(--swm-line);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      border: 1px solid rgba(255,255,255,0.1);
     }
 
-    /* تخطيط واسع متوازن للشاشات الكبيرة */
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 20px;
-    }
-    .col-span-timer { grid-column: span 12; }
-    .col-span-side  { grid-column: span 12; }
+    .swm-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }
+    .swm-dot--active { background: var(--swm-emerald); box-shadow: 0 0 10px rgba(52, 211, 153, 0.6); }
+    .swm-dot--idle   { background: var(--swm-cyan); }
+    .swm-dot--afk    { background: var(--swm-amber); box-shadow: 0 0 10px rgba(251, 191, 36, 0.55); }
+    .swm-dot--off    { background: var(--swm-rose); }
+
+    .swm-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+    .swm-col-7 { grid-column: span 12; }
+    .swm-col-5 { grid-column: span 12; }
     @media (min-width: 1024px) {
-      .col-span-timer { grid-column: span 7; }
-      .col-span-side  { grid-column: span 5; }
+      .swm-col-7 { grid-column: span 7; }
+      .swm-col-5 { grid-column: span 5; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .swm-glass-glow::before { animation: none; }
+      * { transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
-<body class="p-4 sm:p-6 lg:p-8">
-  <div class="ambient-stage"></div>
-  <div class="ambient-grid"></div>
+<body>
+  <div class="swm-ambient"></div>
+  <div class="swm-grid-mask"></div>
 
   <!-- إشعارات جانبية للـ AFK والدعوات -->
-  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2.5 max-w-xs w-full pointer-events-none"></div>
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-  <!-- 1) شاشة تسجيل الدخول الزجاجية -->
-  <div id="loginScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/70 backdrop-blur-2xl">
-    <div class="liquid-card w-full max-w-md p-7 sm:p-8 space-y-5">
+  <!-- 1) شاشة تسجيل الدخول -->
+  <div id="loginScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/85 backdrop-blur-2xl">
+    <div class="swm-glass swm-glass-glow w-full max-w-md p-8 space-y-6">
       <div class="text-center space-y-2">
-        <div class="mx-auto w-16 h-16 rounded-3xl bg-gradient-to-tr from-violet-600 via-cyan-400 to-emerald-300 flex items-center justify-center text-slate-950 text-2xl font-black shadow-xl">
-          ✦
-        </div>
-        <h1 class="text-2xl font-black tracking-tight">تسجيل الدخول</h1>
-        <p class="text-xs text-white/65">ادخل بحسابك للوصول إلى مساحة المذاكرة والمزامنة اللحظية</p>
+        <p class="text-xs uppercase tracking-widest text-[#8e8e93]">StudyWithMe</p>
+        <h1 class="text-3xl font-semibold tracking-tight">تسجيل الدخول</h1>
+        <p class="text-sm text-[#8e8e93]">ادخل باسمك وكلمة المرور لبدء جلسة التركيز.</p>
       </div>
-
-      <div id="loginErrorMsg" class="text-center text-xs text-rose-300 min-h-[1rem]"></div>
-
+      <div id="loginErrorMsg" class="text-center text-xs text-rose-400 min-h-[1rem]"></div>
       <div class="space-y-3">
-        <input id="loginNameInput" type="text" placeholder="اسم المستخدم" class="glass-input w-full text-sm" />
-        <input id="loginPasswordInput" type="password" placeholder="كلمة المرور" class="glass-input w-full text-sm" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <input id="loginAvatarInput" type="url" placeholder="رابط الصورة (اختياري)" class="glass-input w-full text-xs" />
-          <input id="loginDiscordInput" type="text" placeholder="Discord ID (اختياري)" class="glass-input w-full text-xs" />
+        <input id="loginNameInput" type="text" placeholder="اسم المستخدم" class="swm-input text-sm" />
+        <input id="loginPasswordInput" type="password" placeholder="كلمة المرور" class="swm-input text-sm" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <input id="loginAvatarInput" type="url" placeholder="رابط الصورة (اختياري)" class="swm-input text-xs" />
+          <input id="loginDiscordInput" type="text" placeholder="Discord ID (اختياري)" class="swm-input text-xs" />
         </div>
-        <label class="flex items-center gap-2 text-xs text-white/80 cursor-pointer pt-1">
-          <input id="loginDiscordActiveInput" type="checkbox" class="rounded accent-cyan-400" />
+        <label class="flex items-center gap-2 text-xs text-[#a1a1a6] pt-1 cursor-pointer">
+          <input id="loginDiscordActiveInput" type="checkbox" class="rounded accent-[#2997ff]" />
           نشط الآن على ديسكورد
         </label>
       </div>
-
-      <button onclick="handleLoginOrRegister()" class="btn-primary w-full py-3.5 rounded-2xl font-black text-sm text-white">
-        دخول
-      </button>
+      <button onclick="handleLoginOrRegister()" class="swm-btn-primary w-full py-3 text-sm">متابعة</button>
     </div>
   </div>
 
-  <!-- 2) نافذة منبثقة زجاجية مختلفة للأوائل اليوم (مع زر إخفاء) -->
+  <!-- 2) نافذة منبثقة للأوائل اليوم (تصميم زجاجي فاتح + زر إخفاء) -->
   <div id="leadersPopup" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-    <div class="aurora-modal w-full max-w-4xl p-6 sm:p-8 space-y-5">
-      <div class="flex items-center justify-between gap-3 border-b border-emerald-200/20 pb-4">
-        <div class="flex items-center gap-3">
-          <span class="w-12 h-12 rounded-2xl bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center text-2xl">
-            🏆
-          </span>
-          <div>
-            <h2 class="text-xl sm:text-2xl font-black text-emerald-100">أوائل المجموعة اليوم</h2>
-            <p class="text-xs text-emerald-100/70">الصورة، ساعات اليوم، وفترة المذاكرة (من كام لكام)</p>
-          </div>
+    <div class="swm-leaders-modal w-full max-w-4xl p-6 sm:p-8 space-y-6">
+      <div class="flex items-center justify-between gap-4 border-b border-black/10 pb-4">
+        <div>
+          <p class="text-xs font-medium text-black/55">ملخص اليوم</p>
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">أوائل المجموعة اليوم</h2>
         </div>
-        <button onclick="hideLeadersPopup()"
-          class="px-4 py-2.5 rounded-2xl bg-emerald-300/20 hover:bg-emerald-300/30 border border-emerald-200/40 text-emerald-100 text-xs sm:text-sm font-black">
-          إخفاء ✕
+        <button onclick="hideLeadersPopup()" class="px-5 py-2 rounded-full bg-black text-white text-xs sm:text-sm font-medium hover:opacity-85">
+          إخفاء
         </button>
       </div>
-
-      <div id="leaderboardTodayList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 max-h-[62vh] overflow-y-auto pr-1"></div>
+      <div id="leaderboardTodayList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[60vh] overflow-y-auto pr-1"></div>
     </div>
   </div>
 
   <!-- الواجهة الرئيسية -->
-  <div id="mainApp" class="max-w-[1380px] mx-auto space-y-5 hidden">
-
-    <!-- الشريط العلوي -->
-    <header class="liquid-card px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <img id="avatarImg" src="" alt="" class="w-12 h-12 rounded-2xl object-cover hidden border border-cyan-300/40" />
-        <div id="avatarBadge" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-400 flex items-center justify-center font-black text-slate-950 text-lg"></div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="headerUserName" class="font-black text-base sm:text-lg"></span>
-            <span id="syncBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-300/30">
-              متصل بـ Vercel لايف
-            </span>
-            <span id="weekResetBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-white/75"></span>
-          </div>
-          <p id="headerDiscordMeta" class="text-xs text-white/60">ديسكورد: غير مربوط</p>
+  <div id="mainApp" class="hidden">
+    <nav class="swm-nav">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3 text-xs sm:text-sm">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="avatarImg" src="" alt="" class="w-7 h-7 rounded-full object-cover hidden" />
+          <span id="headerUserName" class="font-semibold truncate"></span>
+          <span id="syncBadge" class="text-[11px] text-[#8e8e93] hidden sm:inline">متصل بـ Vercel لايف</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <select onchange="setTheme(this.value)" class="swm-pill px-2.5 py-1 text-xs outline-none hidden sm:inline">
+            <option value="apple" class="bg-[#111216]">Apple</option>
+            <option value="aurora" class="bg-[#111216]">Aurora</option>
+            <option value="emerald" class="bg-[#111216]">Emerald</option>
+          </select>
+          <button onclick="showLeadersPopup()" class="swm-pill px-3.5 py-1.5 text-xs">أوائل اليوم</button>
+          <button onclick="syncNow(true)" class="swm-btn-primary px-3.5 py-1.5 text-xs">مزامنة</button>
+          <button onclick="logoutUser()" class="text-[#8e8e93] hover:text-white px-2 text-xs">خروج</button>
         </div>
       </div>
+    </nav>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="showLeadersPopup()" class="px-4 py-2 rounded-2xl bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-300/35 text-emerald-200 text-xs sm:text-sm font-bold">
-          أوائل اليوم
-        </button>
-        <button onclick="logoutUser()" class="px-4 py-2 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-200 text-xs sm:text-sm">
-          خروج
-        </button>
-        <button onclick="syncNow(true)" class="btn-primary px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold">
-          مزامنة
-        </button>
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-9 space-y-10">
+      <section class="text-center space-y-2 py-2">
+        <p id="headerDiscordMeta" class="text-xs text-[#8e8e93]">ديسكورد: غير مربوط</p>
+        <h1 class="text-4xl sm:text-6xl font-semibold tracking-tight">ذاكر بتركيز.</h1>
+        <p id="weekResetBadge" class="text-xs text-[#8e8e93]"></p>
+      </section>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div id="incomingInvitesBox" class="space-y-2"></div>
+        <div id="outgoingInvitesBox" class="space-y-2"></div>
       </div>
-    </header>
 
-    <!-- الدعوات الواردة والمرسلة -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div id="incomingInvitesBox" class="space-y-2"></div>
-      <div id="outgoingInvitesBox" class="space-y-2"></div>
-    </div>
-
-    <!-- Bento Grid: المؤقت + الكيرف -->
-    <div class="bento-grid">
-      <section class="liquid-card col-span-timer p-6 sm:p-7 flex flex-col justify-between gap-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span class="px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-300/30 text-cyan-200 text-xs font-bold">
-              جلسة التركيز العميق
-            </span>
-            <p id="roundLabel" class="text-xs text-white/60 mt-2">الجولة 1 من 4</p>
-          </div>
-
-          <div class="flex items-center gap-2 bg-black/40 border border-white/15 rounded-2xl px-3 py-1.5">
-            <span class="text-xs text-white/70">حالتك:</span>
-            <select id="timerActivitySelect" onchange="setActivityStatus(this.value)"
-              class="bg-transparent text-xs sm:text-sm font-bold text-white outline-none">
-              <option value="active" class="bg-slate-900">نشط (أذاكر الآن)</option>
-              <option value="idle" class="bg-slate-900">متصل (غير نشط الآن)</option>
-              <option value="afk" class="bg-slate-900">AFK</option>
-              <option value="offline" class="bg-slate-900">غير نشط</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="flex flex-col items-center gap-5">
-          <div id="timerRing" class="timer-ring">
-            <div class="timer-ring-inner">
-              <div id="timerDisplay" class="text-5xl font-black tracking-wider tabular-nums">25:00</div>
-              <span id="timerModeTag" class="text-[11px] text-cyan-300/80 mt-1">تركيز</span>
+      <div class="swm-bento">
+        <section id="timerSection" class="swm-glass swm-glass-glow swm-col-7 p-7 sm:p-10 space-y-7">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p id="roundLabel" class="text-xs text-[#8e8e93]">الجولة 1 من 4</p>
+              <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">مؤقت التركيز</h2>
+            </div>
+            <div class="flex items-center gap-2 swm-pill px-4 py-2">
+              <span class="text-xs text-[#8e8e93]">حالتك:</span>
+              <select id="timerActivitySelect" onchange="setActivityStatus(this.value)" class="bg-transparent text-xs sm:text-sm font-medium outline-none">
+                <option value="active" class="bg-[#111216]">نشط (أذاكر الآن)</option>
+                <option value="idle" class="bg-[#111216]">متصل (غير نشط الآن)</option>
+                <option value="afk" class="bg-[#111216]">AFK</option>
+                <option value="offline" class="bg-[#111216]">غير نشط</option>
+              </select>
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-3 w-full max-w-xl">
-            <label class="rounded-2xl bg-black/35 border border-white/10 p-3 text-center text-xs text-white/70">
-              مذاكرة (د)
-              <input id="focusMinutesInput" type="number" min="1" max="180" value="25" onchange="applyTimerSettings()"
-                class="glass-input mt-2 w-full text-center font-bold" />
-            </label>
-            <label class="rounded-2xl bg-black/35 border border-white/10 p-3 text-center text-xs text-white/70">
-              بريك (د)
-              <input id="breakMinutesInput" type="number" min="1" max="60" value="5" onchange="applyTimerSettings()"
-                class="glass-input mt-2 w-full text-center font-bold" />
-            </label>
-            <label class="rounded-2xl bg-black/35 border border-white/10 p-3 text-center text-xs text-white/70">
-              الجولات
-              <input id="roundsInput" type="number" min="1" max="12" value="4" onchange="applyTimerSettings()"
-                class="glass-input mt-2 w-full text-center font-bold" />
-            </label>
+          <div class="flex flex-col items-center gap-5">
+            <div id="timerRing" class="swm-ring">
+              <div class="swm-ring-core">
+                <div id="timerDisplay" class="text-5xl font-light tracking-tight tabular-nums">25:00</div>
+                <span id="timerModeTag" class="text-xs text-[#8e8e93] mt-1">تركيز</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 w-full max-w-xl">
+              <label class="rounded-2xl bg-white/90 text-[#1d1d1f] p-3.5 text-center text-xs">
+                مذاكرة (د)
+                <input id="focusMinutesInput" type="number" min="1" max="180" value="25" onchange="applyTimerSettings()" class="mt-1 w-full bg-transparent text-center text-xl font-semibold outline-none" />
+              </label>
+              <label class="rounded-2xl bg-white/90 text-[#1d1d1f] p-3.5 text-center text-xs">
+                بريك (د)
+                <input id="breakMinutesInput" type="number" min="1" max="60" value="5" onchange="applyTimerSettings()" class="mt-1 w-full bg-transparent text-center text-xl font-semibold outline-none" />
+              </label>
+              <label class="rounded-2xl bg-white/90 text-[#1d1d1f] p-3.5 text-center text-xs">
+                الجولات
+                <input id="roundsInput" type="number" min="1" max="12" value="4" onchange="applyTimerSettings()" class="mt-1 w-full bg-transparent text-center text-xl font-semibold outline-none" />
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button id="toggleTimerBtn" onclick="toggleTimer()" class="swm-btn-primary px-8 py-3 text-sm">تشغيل التايمر</button>
+              <button onclick="resetTimer()" class="swm-pill px-5 py-3 text-sm">إعادة ضبط</button>
+              <button onclick="playBell()" class="swm-pill px-5 py-3 text-sm">رن الجرس</button>
+            </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-center gap-3">
-            <button id="toggleTimerBtn" onclick="toggleTimer()" class="btn-primary px-7 py-3 rounded-2xl font-black text-sm">
-              تشغيل التايمر
-            </button>
-            <button onclick="resetTimer()" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-sm">إعادة ضبط</button>
-            <button onclick="playBell()" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 text-sm">رن الجرس</button>
+          <div class="border-t border-white/10 pt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#a1a1a6]">
+            <div class="flex items-center gap-2">
+              <span id="myActivityDot" class="swm-dot swm-dot--idle"></span>
+              <span id="myActivityText">حالتك في المؤقت: متصل</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="myDiscordDot" class="swm-dot swm-dot--off"></span>
+              <span id="myDiscordText">ديسكورد: غير نشط</span>
+              <button onclick="toggleDiscordPresence()" class="swm-pill px-3 py-1 text-white">تبديل ديسكورد</button>
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div class="rounded-2xl bg-black/35 border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div class="flex items-center gap-2">
-            <span id="myActivityDot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-            <span id="myActivityText">حالتك في المؤقت: متصل</span>
+        <section id="curveSection" class="swm-glass swm-col-5 p-7 sm:p-9 flex flex-col justify-between gap-5">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <h2 class="text-2xl font-semibold tracking-tight">كيرف أيام الأسبوع</h2>
+              <p class="text-xs text-[#8e8e93]">ساعات كل شخص من السبت للجمعة</p>
+            </div>
+            <select id="curveUserSelect" onchange="renderWeeklyCurve()" class="swm-input text-xs sm:text-sm py-2 max-w-[180px]"></select>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="myDiscordDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-            <span id="myDiscordText">ديسكورد: غير نشط</span>
-            <button onclick="toggleDiscordPresence()" class="px-3 py-1 rounded-xl bg-indigo-500/30 hover:bg-indigo-500/45 border border-indigo-300/30 text-indigo-100">
-              تبديل ديسكورد
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- كيرف أيام الأسبوع لكل شخص -->
-      <section class="liquid-card col-span-side p-6 sm:p-7 flex flex-col justify-between gap-4">
-        <div class="flex items-center justify-between gap-3 flex-wrap">
-          <div>
-            <h2 class="text-lg font-black">كيرف أيام الأسبوع</h2>
-            <p class="text-xs text-white/60">ساعات كل شخص من السبت للجمعة (يتصفر أسبوعياً)</p>
-          </div>
-          <select id="curveUserSelect" onchange="renderWeeklyCurve()" class="glass-input text-xs sm:text-sm py-2"></select>
-        </div>
-        <div id="weeklyCurveContainer" class="rounded-2xl bg-black/35 border border-white/10 p-4 flex-1 flex items-center"></div>
-      </section>
-    </div>
-
-    <!-- اللي بيذاكروا دلوقتي + إرسال دعوة -->
-    <section class="liquid-card p-6 sm:p-7 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-black">اللي بيذاكروا دلوقتي</h2>
-          <p class="text-xs text-white/60">حالة المؤقت + ديسكورد + إرسال دعوة فورية</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="inviteTargetInput" type="text" placeholder="اسم أو Discord ID" class="glass-input text-sm py-2.5" />
-          <button onclick="sendStudyInvite()" class="btn-primary px-5 py-2.5 rounded-2xl text-sm font-bold">
-            إرسال دعوة
-          </button>
-        </div>
+          <div id="weeklyCurveContainer" class="rounded-2xl bg-black/40 border border-white/10 p-4 flex-1 flex items-center"></div>
+        </section>
       </div>
-      <div id="activeStudiersList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
-    </section>
 
-    <!-- التقييم اليومي + المهام -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <section class="liquid-card lg:col-span-7 p-6 sm:p-7 space-y-4">
-        <div>
-          <h2 class="text-lg font-black">سجل التقييم اليومي</h2>
-          <p class="text-xs text-white/60">تقييم الأعضاء لبعضهم فقط — يتجمع ويتصفر أسبوعياً</p>
+      <section id="peopleSection" class="swm-glass p-7 sm:p-9 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-semibold tracking-tight">اللي بيذاكروا دلوقتي</h2>
+            <p class="text-xs text-[#8e8e93]">حالة الحضور، ديسكورد، وإرسال دعوة مباشرة.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="inviteTargetInput" type="text" placeholder="اسم أو Discord ID" class="swm-input text-sm max-w-[220px]" />
+            <button onclick="sendStudyInvite()" class="swm-btn-primary px-5 py-2.5 text-sm">إرسال دعوة</button>
+          </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-          <select id="reviewTargetSelect" class="glass-input text-xs sm:text-sm py-2.5"></select>
-          <select id="reviewScoreSelect" class="glass-input text-xs sm:text-sm py-2.5">
-            <option value="5">5 / 5 ممتاز</option>
-            <option value="4">4 / 5 جيد جداً</option>
-            <option value="3">3 / 5 مقبول</option>
-            <option value="2">2 / 5 ضعيف</option>
-            <option value="1">1 / 5 يحتاج التزام</option>
-          </select>
-          <input id="reviewNoteInput" type="text" placeholder="ملاحظة اليوم..." class="glass-input text-xs sm:text-sm py-2.5" />
-          <button onclick="submitPeerReview()" class="rounded-2xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-300/35 text-emerald-100 font-bold text-sm py-2.5">
-            تقييم
-          </button>
-        </div>
-        <div id="peerReviewsSummary" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="activeStudiersList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </section>
 
-      <section class="liquid-card lg:col-span-5 p-6 sm:p-7 space-y-4">
-        <h2 class="text-lg font-black">مهام المذاكرة المشتركة</h2>
-        <div class="flex gap-2">
-          <input id="taskInput" type="text" placeholder="اكتب مهمة جديدة..." class="glass-input flex-1 text-sm py-2.5" />
-          <button onclick="addTask()" class="rounded-2xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-300/35 text-emerald-100 px-4 py-2.5 text-sm font-bold">
-            إضافة
-          </button>
-        </div>
-        <ul id="tasksList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></ul>
-      </section>
-    </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <section class="swm-glass lg:col-span-7 p-7 sm:p-9 space-y-5">
+          <div>
+            <h2 class="text-2xl font-semibold tracking-tight">سجل التقييم اليومي</h2>
+            <p class="text-xs text-[#8e8e93]">تقييم الأعضاء لبعضهم فقط — يتجمع ويتصفر أسبوعياً.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <select id="reviewTargetSelect" class="swm-input text-sm"></select>
+            <select id="reviewScoreSelect" class="swm-input text-sm">
+              <option value="5">5 / 5 ممتاز</option>
+              <option value="4">4 / 5 جيد جداً</option>
+              <option value="3">3 / 5 مقبول</option>
+              <option value="2">2 / 5 ضعيف</option>
+              <option value="1">1 / 5 يحتاج التزام</option>
+            </select>
+            <input id="reviewNoteInput" type="text" placeholder="ملاحظة اليوم..." class="swm-input text-sm" />
+            <button onclick="submitPeerReview()" class="swm-btn-primary py-2.5 text-sm">تقييم</button>
+          </div>
+          <div id="peerReviewsSummary" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </section>
+
+        <section class="swm-glass lg:col-span-5 p-7 sm:p-9 space-y-5">
+          <h2 class="text-2xl font-semibold tracking-tight">المهام المشتركة</h2>
+          <div class="flex gap-2">
+            <input id="taskInput" type="text" placeholder="أضف مهمة..." class="swm-input flex-1 text-sm" />
+            <button onclick="addTask()" class="swm-btn-primary px-5 py-2.5 text-sm">إضافة</button>
+          </div>
+          <ul id="tasksList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></ul>
+        </section>
+      </div>
+    </main>
   </div>
 
   <script>
@@ -438,6 +443,11 @@
     let isBreak = false;
     let activeSessionStart = null;
     let leadersShownOnce = false;
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('swm_theme', theme);
+    }
 
     ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(ev => {
       window.addEventListener(ev, () => {
@@ -472,18 +482,18 @@
 
     const formatClock = ts => ts ? new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '--:--';
 
-    function showToast(title, text, accent = 'border-cyan-300/45 text-cyan-200') {
+    function showToast(title, text) {
       const c = document.getElementById('toastContainer');
       const id = 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
       const el = document.createElement('div');
       el.id = id;
-      el.className = `pointer-events-auto liquid-card border ${accent} p-3.5 space-y-1`;
+      el.className = 'pointer-events-auto swm-leaders-modal p-4 space-y-1';
       el.innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-black">${escapeHtml(title)}</span>
-          <button onclick="document.getElementById('${id}')?.remove()" class="text-xs text-white/60">✕</button>
+          <span class="text-xs font-semibold">${escapeHtml(title)}</span>
+          <button onclick="document.getElementById('${id}')?.remove()" class="text-xs text-black/50">✕</button>
         </div>
-        <p class="text-xs text-white/85">${escapeHtml(text)}</p>
+        <p class="text-xs text-black/75">${escapeHtml(text)}</p>
       `;
       c.appendChild(el);
       setTimeout(() => el.remove(), 6500);
@@ -593,7 +603,7 @@
         createdAt: Date.now()
       });
       if (!presetTarget && input) input.value = '';
-      showToast('تم الإرسال', `تم إرسال دعوة مذاكرة إلى ${target}`, 'border-emerald-300/50 text-emerald-200');
+      showToast('تم الإرسال', `دعوة مذاكرة إلى ${target}`);
       syncNow(true);
     }
 
@@ -618,15 +628,15 @@
       mine.forEach(inv => {
         if (!notifiedInviteIds.has(inv.id)) {
           notifiedInviteIds.add(inv.id);
-          showToast('دعوة مذاكرة جديدة', `دعوة من ${inv.fromName}`, 'border-violet-300/60 text-violet-200');
+          showToast('دعوة مذاكرة', `دعوة من ${inv.fromName}`);
         }
       });
       box.innerHTML = mine.map(inv => `
-        <div class="liquid-card px-4 py-3 flex items-center justify-between gap-3 border-violet-300/40">
+        <div class="swm-glass px-5 py-3.5 flex items-center justify-between gap-3">
           <span class="text-sm">دعوة من <strong>${escapeHtml(inv.fromName)}</strong></span>
           <div class="flex gap-2">
-            <button onclick="respondInvite('${inv.id}', true)" class="px-3 py-1 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black">قبول</button>
-            <button onclick="respondInvite('${inv.id}', false)" class="px-3 py-1 rounded-xl bg-white/15 text-xs">رفض</button>
+            <button onclick="respondInvite('${inv.id}', true)" class="swm-btn-primary px-4 py-1.5 text-xs">قبول</button>
+            <button onclick="respondInvite('${inv.id}', false)" class="swm-pill px-4 py-1.5 text-xs">رفض</button>
           </div>
         </div>
       `).join('');
@@ -637,12 +647,11 @@
       if (!currentUser) { box.innerHTML = ''; return; }
       const sent = (sharedState.invites || []).filter(i => norm(i.fromId) === norm(currentUser.id)).slice(-2).reverse();
       box.innerHTML = sent.map(inv => {
-        const badge = inv.status === 'accepted' ? 'text-emerald-300' : (inv.status === 'declined' ? 'text-rose-300' : 'text-amber-300');
-        const label = inv.status === 'accepted' ? 'تم القبول' : (inv.status === 'declined' ? 'مرفوضة' : 'قيد الانتظار');
+        const label = inv.status === 'accepted' ? 'مقبولة' : (inv.status === 'declined' ? 'مرفوضة' : 'قيد الانتظار');
         return `
-          <div class="liquid-card px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+          <div class="swm-glass px-5 py-3 flex items-center justify-between gap-3 text-xs">
             <span>دعوة إلى <strong>${escapeHtml(inv.toTarget)}</strong></span>
-            <span class="${badge} font-bold">${label}</span>
+            <span class="text-[#8e8e93]">${label}</span>
           </div>
         `;
       }).join('');
@@ -651,7 +660,7 @@
     function pruneExpiredWeekData() {
       const wk = currentWeekKey();
       sharedState.peerReviews = (sharedState.peerReviews || []).filter(r => r.weekKey === wk);
-      document.getElementById('weekResetBadge').textContent = `الأسبوع: ${wk}`;
+      document.getElementById('weekResetBadge').textContent = `الأسبوع الحالي: ${wk}`;
     }
 
     function checkAndNotifyAfkUsers() {
@@ -662,7 +671,7 @@
         const isAfk = isOnline && (u.activityStatus === 'afk' || (now - (u.lastInteractionAt || u.lastSeen || 0) > AFK_THRESHOLD_MS && !u.isStudying));
         if (isAfk && !notifiedAfkUsers.has(u.id)) {
           notifiedAfkUsers.add(u.id);
-          showToast('تنبيه AFK', `${u.name} أصبح AFK الآن`, 'border-amber-300/55 text-amber-200');
+          showToast('تنبيه AFK', `${u.name} غير نشط الآن.`);
         } else if (!isAfk) {
           notifiedAfkUsers.delete(u.id);
         }
@@ -694,25 +703,23 @@
 
       const rows = Object.values(totals).sort((a, b) => b.seconds - a.seconds);
       if (!rows.length) {
-        box.innerHTML = `<div class="col-span-full rounded-2xl bg-black/30 border border-white/10 p-6 text-sm text-white/70 text-center">
-          لا توجد جلسات مسجلة اليوم بعد.
-        </div>`;
+        box.innerHTML = `<div class="col-span-full rounded-2xl bg-black/5 p-6 text-sm text-black/60 text-center">لا توجد جلسات مسجلة اليوم بعد.</div>`;
         return;
       }
 
       box.innerHTML = rows.map((r, idx) => {
         const hours = (r.seconds / 3600).toFixed(2);
         const avatarHtml = r.avatarUrl
-          ? `<img src="${escapeHtml(r.avatarUrl)}" alt="" class="w-12 h-12 rounded-2xl object-cover border border-emerald-200/40" />`
-          : `<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-300 to-cyan-400 text-slate-950 flex items-center justify-center font-black text-lg">${escapeHtml(r.name.charAt(0))}</div>`;
+          ? `<img src="${escapeHtml(r.avatarUrl)}" alt="" class="w-12 h-12 rounded-full object-cover" />`
+          : `<div class="w-12 h-12 rounded-full bg-black text-white flex items-center justify-center font-semibold">${escapeHtml(r.name.charAt(0))}</div>`;
         return `
-          <div class="rounded-2xl bg-white/10 border border-emerald-200/20 p-4 flex items-center gap-3">
-            <span class="text-xs font-black text-emerald-300">#${idx + 1}</span>
+          <div class="rounded-2xl bg-white/85 p-4 flex items-center gap-3">
+            <span class="text-xs font-semibold text-black/50">#${idx + 1}</span>
             ${avatarHtml}
             <div class="min-w-0">
-              <div class="font-bold text-sm truncate">${escapeHtml(r.name)}</div>
-              <div class="text-xs text-emerald-300 font-bold">${hours} ساعة اليوم</div>
-              <div class="text-[11px] text-white/70">من ${formatClock(r.startTs)} إلى ${formatClock(r.endTs)}</div>
+              <div class="font-semibold text-sm truncate">${escapeHtml(r.name)}</div>
+              <div class="text-xs text-black/80">${hours} ساعة اليوم</div>
+              <div class="text-[11px] text-black/55">من ${formatClock(r.startTs)} إلى ${formatClock(r.endTs)}</div>
             </div>
           </div>
         `;
@@ -734,7 +741,7 @@
 
       const selectedId = sel.value;
       if (!selectedId) {
-        container.innerHTML = `<div class="text-sm text-white/50 w-full text-center">لا توجد بيانات أسبوعية بعد.</div>`;
+        container.innerHTML = `<div class="text-sm text-[#8e8e93] text-center py-6 w-full">لا توجد بيانات أسبوعية بعد.</div>`;
         return;
       }
 
@@ -753,30 +760,21 @@
       });
 
       const maxVal = Math.max(1, ...values);
-      const w = 680, h = 230, padX = 36, padY = 30;
+      const w = 720, h = 210, padX = 36, padY = 28;
       const coords = values.map((v, i) => {
         const x = padX + (i * (w - padX * 2)) / (values.length - 1);
         const y = h - padY - (v / maxVal) * (h - padY * 2);
         return [x, y, v];
       });
-
       const linePath = coords.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x} ${y}`).join(' ');
-      const areaPath = `${linePath} L ${coords[coords.length - 1][0]} ${h - padY} L ${coords[0][0]} ${h - padY} Z`;
 
       container.innerHTML = `
-        <svg viewBox="0 0 ${w} ${h}" class="w-full h-60 overflow-visible">
-          <defs>
-            <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45" />
-              <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.02" />
-            </linearGradient>
-          </defs>
-          <path d="${areaPath}" fill="url(#curveGrad)" />
-          <path d="${linePath}" fill="none" stroke="#22d3ee" stroke-width="3.5" stroke-linecap="round" />
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-52 overflow-visible">
+          <path d="${linePath}" fill="none" stroke="#f5f5f7" stroke-width="2.5" stroke-linecap="round" />
           ${coords.map(([x, y, v], i) => `
-            <circle cx="${x}" cy="${y}" r="5.5" fill="#34d399" stroke="#090d19" stroke-width="2" />
-            <text x="${x}" y="${y - 12}" text-anchor="middle" fill="#e2e8f0" font-size="11">${v}h</text>
-            <text x="${x}" y="${h - 4}" text-anchor="middle" fill="#94a3b8" font-size="12">${dayNames[i]}</text>
+            <circle cx="${x}" cy="${y}" r="4.5" fill="#2997ff" />
+            <text x="${x}" y="${y - 11}" text-anchor="middle" fill="#f5f5f7" font-size="11">${v}h</text>
+            <text x="${x}" y="${h - 4}" text-anchor="middle" fill="#8e8e93" font-size="12">${dayNames[i]}</text>
           `).join('')}
         </svg>
       `;
@@ -843,7 +841,7 @@
 
       const rows = Object.values(grouped);
       if (!rows.length) {
-        box.innerHTML = `<div class="col-span-full text-sm text-white/50">لا توجد تقييمات أسبوعية بعد.</div>`;
+        box.innerHTML = `<div class="col-span-full text-sm text-[#8e8e93]">لا توجد تقييمات أسبوعية بعد.</div>`;
         return;
       }
 
@@ -851,11 +849,11 @@
         const weekAvg = (g.weekScores.reduce((a, b) => a + b, 0) / g.weekScores.length).toFixed(1);
         const todayAvg = g.todayScores.length ? (g.todayScores.reduce((a, b) => a + b, 0) / g.todayScores.length).toFixed(1) : '—';
         return `
-          <div class="rounded-2xl bg-black/35 border border-white/10 p-4 space-y-1">
-            <div class="font-bold text-sm">${escapeHtml(g.name)}</div>
-            <div class="text-xs text-emerald-300">متوسط الأسبوع: ${weekAvg} / 5 (${g.weekScores.length})</div>
-            <div class="text-xs text-white/70">تقييم اليوم: ${todayAvg} / 5</div>
-            ${g.lastNote ? `<div class="text-[11px] text-white/55">“${escapeHtml(g.lastNote)}”</div>` : ''}
+          <div class="rounded-2xl bg-black/40 border border-white/10 p-4 space-y-1">
+            <div class="font-semibold text-sm">${escapeHtml(g.name)}</div>
+            <div class="text-xs text-[#a1a1a6]">متوسط الأسبوع: ${weekAvg} / 5 (${g.weekScores.length})</div>
+            <div class="text-xs text-[#8e8e93]">تقييم اليوم: ${todayAvg} / 5</div>
+            ${g.lastNote ? `<div class="text-[11px] text-[#8e8e93]">“${escapeHtml(g.lastNote)}”</div>` : ''}
           </div>
         `;
       }).join('');
@@ -1023,19 +1021,15 @@
       if (!currentUser) return;
       document.getElementById('headerUserName').textContent = currentUser.name;
       const img = document.getElementById('avatarImg');
-      const badge = document.getElementById('avatarBadge');
       if (currentUser.avatarUrl) {
         img.src = currentUser.avatarUrl;
         img.classList.remove('hidden');
-        badge.classList.add('hidden');
       } else {
-        badge.textContent = currentUser.name.trim().charAt(0) || '✦';
-        badge.classList.remove('hidden');
         img.classList.add('hidden');
       }
       document.getElementById('headerDiscordMeta').textContent = currentUser.discordId
-        ? `ديسكورد: ${currentUser.discordId} (${currentUser.discordActive ? 'نشط' : 'غير نشط'})`
-        : `ديسكورد: ${currentUser.discordActive ? 'نشط (بدون ID)' : 'غير مربوط'}`;
+        ? `ديسكورد: ${currentUser.discordId} · ${currentUser.discordActive ? 'نشط' : 'غير نشط'}`
+        : `ديسكورد: ${currentUser.discordActive ? 'نشط' : 'غير مربوط'}`;
     }
 
     function renderActivityIndicators() {
@@ -1045,21 +1039,21 @@
       const dot = document.getElementById('myActivityDot');
       const txt = document.getElementById('myActivityText');
       if (status === 'active') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
-        txt.textContent = 'حالتك في المؤقت: نشط (تذاكر الآن)';
+        dot.className = 'swm-dot swm-dot--active';
+        txt.textContent = 'حالتك في المؤقت: نشط';
       } else if (status === 'afk') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        dot.className = 'swm-dot swm-dot--afk';
         txt.textContent = 'حالتك في المؤقت: AFK';
       } else if (status === 'idle') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400';
+        dot.className = 'swm-dot swm-dot--idle';
         txt.textContent = 'حالتك في المؤقت: متصل';
       } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+        dot.className = 'swm-dot swm-dot--off';
         txt.textContent = 'حالتك في المؤقت: غير نشط';
       }
       const dDot = document.getElementById('myDiscordDot');
       const dTxt = document.getElementById('myDiscordText');
-      dDot.className = currentUser.discordActive ? 'w-2.5 h-2.5 rounded-full bg-indigo-400' : 'w-2.5 h-2.5 rounded-full bg-slate-500';
+      dDot.className = currentUser.discordActive ? 'swm-dot swm-dot--idle' : 'swm-dot swm-dot--off';
       dTxt.textContent = currentUser.discordActive ? 'ديسكورد: نشط' : 'ديسكورد: غير نشط';
     }
 
@@ -1068,31 +1062,27 @@
       const now = Date.now();
       const users = Object.values(sharedState.users || {}).filter(u => now - (u.lastSeen || 0) <= ONLINE_WINDOW_MS);
       if (!users.length) {
-        list.innerHTML = `<div class="col-span-full text-sm text-white/50">لا يوجد أحد نشط الآن.</div>`;
+        list.innerHTML = `<div class="col-span-full text-sm text-[#8e8e93]">لا يوجد أحد نشط الآن.</div>`;
         return;
       }
       list.innerHTML = users.map(u => {
         const isActive = u.activityStatus === 'active' || u.isStudying;
         const isAfk = u.activityStatus === 'afk' || (!isActive && (now - (u.lastInteractionAt || u.lastSeen || 0) > AFK_THRESHOLD_MS));
-        const dotClass = isActive ? 'bg-emerald-400' : (isAfk ? 'bg-amber-400' : 'bg-sky-400');
-        const label = isActive ? 'نشط (يذاكر الآن)' : (isAfk ? 'AFK' : 'متصل');
+        const dotClass = isActive ? 'swm-dot--active' : (isAfk ? 'swm-dot--afk' : 'swm-dot--idle');
+        const label = isActive ? 'يذاكر الآن' : (isAfk ? 'AFK' : 'متصل');
         const target = norm(u.id || u.name);
         return `
-          <div class="rounded-2xl bg-black/35 border border-white/10 p-4 flex items-center justify-between gap-3">
+          <div class="rounded-2xl bg-black/40 border border-white/10 p-4 flex items-center justify-between gap-3">
             <div class="space-y-1">
               <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full ${dotClass}"></span>
-                <span class="font-bold text-sm">${escapeHtml(u.name || u.id)}</span>
+                <span class="swm-dot ${dotClass}"></span>
+                <span class="font-medium text-sm">${escapeHtml(u.name || u.id)}</span>
               </div>
-              <div class="text-xs text-white/65">${label}</div>
-              <div class="text-[11px] ${u.discordActive ? 'text-cyan-300' : 'text-white/45'}">
-                ديسكورد: ${u.discordActive ? 'نشط' : 'غير نشط'}
-              </div>
+              <div class="text-xs text-[#8e8e93]">${label}</div>
+              <div class="text-[11px] text-[#a1a1a6]">ديسكورد: ${u.discordActive ? 'نشط' : 'غير نشط'}</div>
             </div>
             ${(!currentUser || norm(u.id) !== norm(currentUser.id)) ? `
-              <button onclick="sendStudyInvite('${escapeHtml(target)}')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-violet-600 text-xs font-semibold">
-                دعوة
-              </button>` : ''}
+              <button onclick="sendStudyInvite('${escapeHtml(target)}')" class="swm-pill px-3.5 py-1.5 text-xs">دعوة</button>` : ''}
           </div>
         `;
       }).join('');
@@ -1121,16 +1111,16 @@
       const ul = document.getElementById('tasksList');
       const tasks = sharedState.tasks || [];
       if (!tasks.length) {
-        ul.innerHTML = `<li class="text-sm text-white/50">لا توجد مهام بعد.</li>`;
+        ul.innerHTML = `<li class="text-sm text-[#8e8e93]">لا توجد مهام بعد.</li>`;
         return;
       }
       ul.innerHTML = tasks.map(t => `
-        <li class="rounded-2xl bg-black/35 border border-white/10 px-4 py-2.5 flex items-center justify-between gap-2">
+        <li class="rounded-2xl bg-black/40 border border-white/10 px-4 py-3 flex items-center justify-between gap-2">
           <label class="flex items-center gap-3 cursor-pointer">
-            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="accent-emerald-400" />
-            <span class="${t.done ? 'line-through text-white/45' : ''}">${escapeHtml(t.title)}</span>
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="accent-[#2997ff]" />
+            <span class="text-sm ${t.done ? 'line-through text-[#8e8e93]' : ''}">${escapeHtml(t.title)}</span>
           </label>
-          <span class="text-xs text-white/45">${escapeHtml(t.by || '')}</span>
+          <span class="text-xs text-[#8e8e93]">${escapeHtml(t.by || '')}</span>
         </li>
       `).join('');
     }
@@ -1163,11 +1153,9 @@
 
         pruneExpiredWeekData();
         badge.textContent = 'متصل بـ Vercel لايف';
-        badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-300/30';
       } catch (_) {
         pruneExpiredWeekData();
-        badge.textContent = 'وضع محلي (أوفلاين)';
-        badge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/30';
+        badge.textContent = 'وضع محلي';
       }
 
       checkAndNotifyAfkUsers();
@@ -1182,6 +1170,8 @@
     }
 
     (async function init() {
+      const savedTheme = localStorage.getItem('swm_theme');
+      if (savedTheme) setTheme(savedTheme);
       renderTimer();
       await syncNow(false);
       const savedKey = localStorage.getItem('study_auth_user_key');
