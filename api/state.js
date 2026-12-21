@@ -1,62 +1,102 @@
-const STATE_KEY = 'study_glass_shared_state_v1';
-const EMPTY_STATE = {
+// api/state.js (Vercel Serverless Function - Node.js)
+const DEFAULT_STATE = {
   users: {},
   tasks: [],
   sessions: [],
   invites: [],
-  peerReviews: []
+  peerReviews: [],
+  warnings: [],
+  rooms: {},
+  dailyPlans: {},
+  updatedAt: 0
 };
 
-async function redisCommand(command, ...args) {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return { error: 'Missing Redis REST credentials' };
+let memoryState = structuredClone(DEFAULT_STATE);
 
-  const endpoint = `${url.replace(/\/$/, '')}/${command}/${args.map(a => encodeURIComponent(String(a))).join('/')}`;
-  const resp = await fetch(endpoint, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}` }
-  });
-  const data = await resp.json().catch(() => ({}));
-  if (!resp.ok || data.error) return { error: data.error || `Redis HTTP ${resp.status}` };
-  return data;
+function normalizeState(raw) {
+  const src = raw && typeof raw === 'object' ? (raw.data && typeof raw.data === 'object' ? raw.data : raw) : {};
+  return {
+    users: src.users && typeof src.users === 'object' ? src.users : {},
+    tasks: Array.isArray(src.tasks) ? src.tasks : [],
+    sessions: Array.isArray(src.sessions) ? src.sessions : [],
+    invites: Array.isArray(src.invites) ? src.invites : [],
+    peerReviews: Array.isArray(src.peerReviews) ? src.peerReviews : [],
+    warnings: Array.isArray(src.warnings) ? src.warnings : [],
+    rooms: src.rooms && typeof src.rooms === 'object' ? src.rooms : {},
+    dailyPlans: src.dailyPlans && typeof src.dailyPlans === 'object' ? src.dailyPlans : {},
+    updatedAt: Number(src.updatedAt) || Date.now()
+  };
+}
+
+function mergeById(prevList = [], nextList = [], limit = 200) {
+  const map = new Map();
+  for (const item of prevList) {
+    if (item && item.id) map.set(item.id, item);
+  }
+  for (const item of nextList) {
+    if (!item || !item.id) continue;
+    const prev = map.get(item.id);
+    if (!prev) {
+      map.set(item.id, item);
+    } else {
+      const prevTs = Number(prev.respondedAt || prev.updatedAt || prev.createdAt || 0);
+      const nextTs = Number(item.respondedAt || item.updatedAt || item.createdAt || 0);
+      map.set(item.id, nextTs >= prevTs ? Object.assign({}, prev, item) : Object.assign({}, item, prev));
+    }
+  }
+  return Array.from(map.values()).slice(-limit);
+}
+
+function mergeState(prev, incoming) {
+  const p = normalizeState(prev);
+  const n = normalizeState(incoming);
+
+  const users = Object.assign({}, p.users);
+  for (const [k, u] of Object.entries(n.users)) {
+    const old = users[k] || {};
+    users[k] = Object.assign({}, old, u, {
+      lastSeen: Math.max(Number(old.lastSeen || 0), Number(u.lastSeen || 0)),
+      avatarUrl: u.avatarUrl || old.avatarUrl || '',
+      bannerUrl: u.bannerUrl || old.bannerUrl || ''
+    });
+  }
+
+  const dailyPlans = Object.assign({}, p.dailyPlans);
+  for (const [k, plan] of Object.entries(n.dailyPlans)) {
+    const old = dailyPlans[k];
+    if (!old || Number(plan.setAt || 0) >= Number(old.setAt || 0)) {
+      dailyPlans[k] = Object.assign({}, old || {}, plan);
+    }
+  }
+
+  return {
+    users,
+    tasks: mergeById(p.tasks, n.tasks, 200),
+    sessions: mergeById(p.sessions, n.sessions, 1000),
+    invites: mergeById(p.invites, n.invites, 120),
+    peerReviews: mergeById(p.peerReviews, n.peerReviews, 400),
+    warnings: mergeById(p.warnings, n.warnings, 300),
+    rooms: Object.assign({}, p.rooms, n.rooms),
+    dailyPlans,
+    updatedAt: Date.now()
+  };
 }
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
   if (req.method === 'GET') {
-    const data = await redisCommand('GET', STATE_KEY);
-    if (data.error) return res.status(503).json({ error: data.error });
-    if (!data.result) return res.status(200).json(EMPTY_STATE);
-    try {
-      const parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
-      return res.status(200).json({
-        users: parsed.users || {},
-        tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
-        sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
-        invites: Array.isArray(parsed.invites) ? parsed.invites : [],
-        peerReviews: Array.isArray(parsed.peerReviews) ? parsed.peerReviews : []
-      });
-    } catch (_) {
-      return res.status(200).json(EMPTY_STATE);
-    }
+    return res.status(200).json({ ok: true, data: memoryState });
   }
 
   if (req.method === 'POST') {
-    const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    if (!body || typeof body !== 'object') return res.status(400).json({ error: 'Invalid payload' });
-    const cleanState = {
-      users: body.users || {},
-      tasks: Array.isArray(body.tasks) ? body.tasks : [],
-      sessions: Array.isArray(body.sessions) ? body.sessions : [],
-      invites: Array.isArray(body.invites) ? body.invites : [],
-      peerReviews: Array.isArray(body.peerReviews) ? body.peerReviews : []
-    };
-    const saved = await redisCommand('SET', STATE_KEY, JSON.stringify(cleanState));
-    if (saved.error) return res.status(503).json({ error: saved.error });
-    return res.status(200).json({ ok: true });
+    let body = req.body;
+    if (typeof body === 'string') {
+      try { body = JSON.parse(body); } catch (_) { return res.status(400).json({ ok: false, error: 'Invalid JSON' }); }
+    }
+    memoryState = mergeState(memoryState, body);
+    return res.status(200).json({ ok: true, data: memoryState });
   }
 
-  return res.status(405).json({ error: 'Method not allowed' });
+  return res.status(405).json({ ok: false, error: 'Method not allowed' });
 }
