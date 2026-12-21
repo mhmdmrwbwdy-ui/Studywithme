@@ -1,427 +1,912 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="apple">
+<html lang="ar" dir="rtl" data-theme="obsidian">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyWithMe — Apple Spatial Glass</title>
+  <title>StudyWithMe — Atelier Focus Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    @property --swm-angle {
-      syntax: "<angle>";
-      initial-value: 0deg;
-      inherits: false;
-    }
-
     :root {
-      --swm-bg-0: #000000;
-      --swm-bg-1: #090b10;
-      --swm-surface: rgba(17, 18, 22, 0.74);
-      --swm-surface-elevated: rgba(26, 28, 35, 0.86);
-      --swm-ink: #f5f5f7;
-      --swm-muted: #8e8e93;
-      --swm-line: rgba(255, 255, 255, 0.12);
-      --swm-line-strong: rgba(255, 255, 255, 0.24);
-      --swm-accent: #2997ff;
-      --swm-violet: #8b5cf6;
-      --swm-cyan: #22d3ee;
-      --swm-emerald: #34d399;
-      --swm-amber: #fbbf24;
-      --swm-rose: #fb7185;
-      --swm-radius-xl: 32px;
-      --swm-radius-lg: 24px;
-      --swm-radius-md: 16px;
-      --swm-blur: 28px;
+      --bg-canvas: #0b0c10;
+      --bg-elevated: #12141a;
+      --bg-card: rgba(20, 23, 30, 0.78);
+      --bg-card-hover: rgba(28, 32, 42, 0.92);
+      --bg-glass-light: rgba(247, 245, 240, 0.94);
+      --ink-primary: #f4f2ed;
+      --ink-secondary: #9da3b4;
+      --ink-muted: #6c7285;
+      --ink-dark: #14161c;
+      --line-subtle: rgba(244, 242, 237, 0.09);
+      --line-strong: rgba(244, 242, 237, 0.18);
+      --accent: #d4af37;
+      --accent-soft: rgba(212, 175, 55, 0.14);
+      --accent-2: #5eead4;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #fb7185;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow-xl: 0 28px 80px rgba(0, 0, 0, 0.55);
+      --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
 
-    [data-theme="aurora"] {
-      --swm-accent: #22d3ee;
-      --swm-surface: rgba(12, 20, 34, 0.76);
-      --swm-line: rgba(125, 211, 252, 0.2);
+    [data-theme="nord"] {
+      --bg-canvas: #0a0f14;
+      --bg-elevated: #111821;
+      --bg-card: rgba(18, 26, 36, 0.8);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --accent-2: #a78bfa;
     }
 
-    [data-theme="emerald"] {
-      --swm-accent: #34d399;
-      --swm-surface: rgba(10, 24, 21, 0.76);
-      --swm-line: rgba(110, 231, 183, 0.2);
+    [data-theme="ivory"] {
+      --bg-canvas: #f3efe6;
+      --bg-elevated: #fbf9f5;
+      --bg-card: rgba(255, 255, 255, 0.84);
+      --bg-card-hover: rgba(255, 255, 255, 0.98);
+      --ink-primary: #16181d;
+      --ink-secondary: #535968;
+      --ink-muted: #7c8394;
+      --line-subtle: rgba(22, 24, 29, 0.09);
+      --line-strong: rgba(22, 24, 29, 0.18);
+      --accent: #0f766e;
+      --accent-soft: rgba(15, 118, 110, 0.12);
+      --accent-2: #b45309;
+      --shadow-xl: 0 24px 60px rgba(22, 24, 29, 0.12);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
 
     html {
       scroll-behavior: smooth;
-      font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      font-family: "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif;
     }
 
     body {
       margin: 0;
       min-height: 100dvh;
-      color: var(--swm-ink);
-      background: var(--swm-bg-0);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
     }
 
-    .swm-ambient {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background:
-        radial-gradient(920px 580px at 12% 8%, rgba(41, 151, 255, 0.17), transparent 60%),
-        radial-gradient(800px 540px at 88% 14%, rgba(139, 92, 246, 0.17), transparent 62%),
-        radial-gradient(860px 640px at 50% 100%, rgba(52, 211, 153, 0.12), transparent 65%),
-        linear-gradient(180deg, var(--swm-bg-1), var(--swm-bg-0));
-    }
-
-    .swm-grid-mask {
+    .atelier-bg {
       position: fixed;
       inset: 0;
       z-index: -1;
       pointer-events: none;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 52px 52px;
-      mask-image: radial-gradient(circle at 50% 30%, #000 20%, transparent 80%);
+      background:
+        radial-gradient(760px 460px at 14% 6%, var(--accent-soft), transparent 65%),
+        radial-gradient(640px 420px at 88% 18%, rgba(94, 234, 212, 0.07), transparent 65%),
+        radial-gradient(900px 520px at 50% 105%, rgba(255, 255, 255, 0.03), transparent 70%);
     }
 
-    .swm-nav {
+    .topbar {
       position: sticky;
-      top: 0;
-      z-index: 35;
-      background: rgba(18, 18, 20, 0.78);
-      backdrop-filter: saturate(180%) blur(22px);
-      -webkit-backdrop-filter: saturate(180%) blur(22px);
-      border-bottom: 1px solid var(--swm-line);
+      top: 14px;
+      z-index: 30;
+      max-width: 1220px;
+      margin: 14px auto 0;
+      padding: 0 16px;
     }
 
-    .swm-glass {
-      position: relative;
-      background: var(--swm-surface);
-      border: 1px solid var(--swm-line);
-      border-radius: var(--swm-radius-xl);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      transition: border-color 0.25s ease, transform 0.25s ease;
-    }
-
-    @supports (backdrop-filter: blur(28px)) {
-      .swm-glass {
-        backdrop-filter: blur(var(--swm-blur)) saturate(165%);
-        -webkit-backdrop-filter: blur(var(--swm-blur)) saturate(165%);
-      }
-    }
-
-    .swm-glass-glow::before {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: inherit;
-      padding: 1px;
-      background: conic-gradient(
-        from var(--swm-angle),
-        transparent 25%,
-        rgba(41, 151, 255, 0.45) 48%,
-        rgba(139, 92, 246, 0.45) 70%,
-        transparent 90%
-      );
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      opacity: 0.45;
-      pointer-events: none;
-      animation: swmSpin 16s linear infinite;
-    }
-
-    @keyframes swmSpin { to { --swm-angle: 360deg; } }
-
-    .swm-leaders-modal {
-      background: rgba(245, 245, 247, 0.92);
-      color: #1d1d1f;
-      backdrop-filter: saturate(200%) blur(34px);
-      -webkit-backdrop-filter: saturate(200%) blur(34px);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      border-radius: 34px;
-      box-shadow: 0 36px 110px rgba(0, 0, 0, 0.65);
-    }
-
-    .swm-input {
-      width: 100%;
-      background: var(--swm-surface-elevated);
-      border: 1px solid var(--swm-line);
-      border-radius: var(--swm-radius-md);
-      padding: 11px 14px;
-      color: var(--swm-ink);
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .swm-input:focus {
-      border-color: var(--swm-accent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--swm-accent) 22%, transparent);
-    }
-
-    .swm-btn-primary {
-      background: var(--swm-accent);
-      color: #ffffff;
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
       border-radius: 999px;
-      font-weight: 600;
-      transition: transform 0.16s ease, filter 0.2s ease;
+      background: var(--bg-card);
+      border: 1px solid var(--line-strong);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: var(--shadow-sm);
     }
-    .swm-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    .swm-btn-primary:active { transform: scale(0.98); }
 
-    .swm-pill {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--swm-line);
-      border-radius: 999px;
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-    .swm-pill:hover { background: rgba(255, 255, 255, 0.15); border-color: var(--swm-line-strong); }
+    .brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
 
-    .swm-ring {
-      --progress: 100%;
-      width: 236px;
-      height: 236px;
-      border-radius: 999px;
-      padding: 7px;
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
       display: grid;
       place-items: center;
-      background: conic-gradient(var(--swm-accent) var(--progress), rgba(255, 255, 255, 0.09) 0);
-      box-shadow: 0 0 48px color-mix(in srgb, var(--swm-accent) 20%, transparent);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b0c10;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
     }
 
-    .swm-ring-core {
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 16px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .hero-strip {
+      display: grid;
+      grid-template-columns: 1.4fr 0.9fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) { .hero-strip { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .title-lg {
+      margin: 4px 0 0;
+      font-size: clamp(28px, 4.2vw, 46px);
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .title-md { margin: 2px 0 0; font-size: 20px; font-weight: 700; }
+    .muted { color: var(--ink-secondary); font-size: 13px; }
+
+    .bento-main { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
+    .bento-sub { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; }
+
+    @media (max-width: 980px) { .bento-main, .bento-sub { grid-template-columns: 1fr; } }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-accent { background: var(--accent); color: #0b0c10; }
+    .btn-accent:hover { opacity: 0.92; }
+    .btn-ghost { background: transparent; color: var(--ink-primary); border-color: var(--line-strong); }
+    .btn-ghost:hover { background: var(--bg-card-hover); }
+
+    .input, .select {
+      width: 100%;
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--accent); }
+
+    .timer-stage { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; }
+    @media (max-width: 680px) {
+      .timer-stage { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    }
+
+    .dial {
+      --pct: 100%;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      padding: 10px;
+      background: conic-gradient(var(--accent) var(--pct), var(--line-subtle) 0);
+      display: grid;
+      place-items: center;
+    }
+
+    .dial-inner {
       width: 100%;
       height: 100%;
-      border-radius: 999px;
-      background: rgba(9, 10, 14, 0.92);
-      border: 1px solid var(--swm-line);
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
     }
 
-    .swm-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; }
-    .swm-dot--active { background: var(--swm-emerald); box-shadow: 0 0 10px rgba(52, 211, 153, 0.6); }
-    .swm-dot--idle   { background: var(--swm-cyan); }
-    .swm-dot--afk    { background: var(--swm-amber); box-shadow: 0 0 10px rgba(251, 191, 36, 0.55); }
-    .swm-dot--off    { background: var(--swm-rose); }
+    .dial-time {
+      font-size: 40px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
 
-    .swm-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
-    .swm-col-7 { grid-column: span 12; }
-    .swm-col-5 { grid-column: span 12; }
-    @media (min-width: 1024px) {
-      .swm-col-7 { grid-column: span 7; }
-      .swm-col-5 { grid-column: span 5; }
+    .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 18px; }
+
+    .preset-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
     }
-    @media (prefers-reduced-motion: reduce) {
-      .swm-glass-glow::before { animation: none; }
-      * { transition-duration: 0.01ms !important; }
+    .preset-box span { display: block; font-size: 11px; color: var(--ink-secondary); }
+    .preset-box input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: var(--ink-primary);
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      outline: none;
+      margin-top: 4px;
     }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .kpi {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+
+    .people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .person-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .dot-active { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    .dot-idle { background: var(--accent-2); }
+    .dot-afk { background: var(--warn); }
+    .dot-off { background: var(--danger); }
+
+    .task-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
+      font-size: 13px;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(5, 6, 9, 0.72);
+      backdrop-filter: blur(14px);
+    }
+    .overlay.open { display: flex; }
+
+    .leaders-sheet {
+      width: 100%;
+      max-width: 920px;
+      background: var(--bg-glass-light);
+      color: var(--ink-dark);
+      border-radius: 32px;
+      padding: 28px;
+      box-shadow: 0 32px 100px rgba(0, 0, 0, 0.55);
+    }
+
+    .leaders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+      max-height: 58vh;
+      overflow-y: auto;
+      margin-top: 18px;
+    }
+
+    .leader-tile {
+      background: #ffffff;
+      border: 1px solid rgba(20, 22, 28, 0.08);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(320px, calc(100vw - 40px));
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--bg-glass-light);
+      color: var(--ink-dark);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      font-size: 12px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1060px) { .workspace-grid { grid-template-columns: 1fr; } }
+
+    .side-roster {
+      position: sticky;
+      top: 82px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .roster-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
+      border-radius: 16px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stars-row { color: var(--accent); font-size: 13px; letter-spacing: 1px; }
+
+    .warn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(251, 113, 133, 0.16);
+      color: var(--danger);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+    }
+
+    .room-banner {
+      background: linear-gradient(135deg, var(--accent-soft), rgba(94, 234, 212, 0.12));
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-xl);
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .record-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .record-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-subtle);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .goal-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed var(--line-strong);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .goal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .goal-text {
+      font-size: 12px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .goal-done {
+      color: var(--ok);
+      text-decoration: line-through;
+      opacity: 0.85;
+    }
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--ink-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .check-btn.checked {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #0b0c10;
+    }
+    .lock-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .profile-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+      border: 1px solid var(--line-strong);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 34px 90px rgba(0, 0, 0, 0.65);
+    }
+    .profile-banner {
+      height: 104px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      position: relative;
+    }
+    .profile-body {
+      padding: 0 22px 22px;
+      margin-top: -42px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .profile-avatar-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .profile-avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--bg-elevated);
+      background: var(--bg-card);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .profile-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--line-subtle);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+    .profile-stat strong { display: block; font-size: 18px; margin-top: 4px; }
+    .warn-log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+    .warn-log-item {
+      background: rgba(251, 113, 133, 0.1);
+      border: 1px solid rgba(251, 113, 133, 0.3);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .clickable-name {
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      transition: text-decoration-color 0.2s ease;
+    }
+    .clickable-name:hover { text-decoration-color: var(--accent); }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="swm-ambient"></div>
-  <div class="swm-grid-mask"></div>
+  <div class="atelier-bg"></div>
+  <div id="toastContainer" class="toast-stack"></div>
 
-  <!-- إشعارات جانبية للـ AFK والدعوات -->
-  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
-
-  <!-- 1) شاشة تسجيل الدخول -->
-  <div id="loginScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/85 backdrop-blur-2xl">
-    <div class="swm-glass swm-glass-glow w-full max-w-md p-8 space-y-6">
-      <div class="text-center space-y-2">
-        <p class="text-xs uppercase tracking-widest text-[#8e8e93]">StudyWithMe</p>
-        <h1 class="text-3xl font-semibold tracking-tight">تسجيل الدخول</h1>
-        <p class="text-sm text-[#8e8e93]">ادخل باسمك وكلمة المرور لبدء جلسة التركيز.</p>
+  <!-- Login Overlay -->
+  <div id="loginScreen" class="overlay open">
+    <div class="panel" style="width:100%;max-width:440px;">
+      <div style="text-align:center;margin-bottom:18px;">
+        <div class="eyebrow">Atelier Focus Studio</div>
+        <h1 class="title-md" style="font-size:28px;margin-top:6px;">تسجيل الدخول</h1>
+        <p class="muted" style="margin-top:6px;">ادخل باسمك وكلمة المرور لبدء جلسة التركيز.</p>
       </div>
-      <div id="loginErrorMsg" class="text-center text-xs text-rose-400 min-h-[1rem]"></div>
-      <div class="space-y-3">
-        <input id="loginNameInput" type="text" placeholder="اسم المستخدم" class="swm-input text-sm" />
-        <input id="loginPasswordInput" type="password" placeholder="كلمة المرور" class="swm-input text-sm" />
-        <div class="grid grid-cols-2 gap-2.5">
-          <input id="loginAvatarInput" type="url" placeholder="رابط الصورة (اختياري)" class="swm-input text-xs" />
-          <input id="loginDiscordInput" type="text" placeholder="Discord ID (اختياري)" class="swm-input text-xs" />
+      <div id="loginErrorMsg" style="color:var(--danger);font-size:12px;text-align:center;min-height:18px;margin-bottom:8px;"></div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="loginNameInput" type="text" placeholder="اسم المستخدم" class="input" />
+        <input id="loginPasswordInput" type="password" placeholder="كلمة المرور" class="input" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input id="loginAvatarInput" type="url" placeholder="رابط الصورة (اختياري)" class="input" />
+          <input id="loginDiscordInput" type="text" placeholder="Discord ID (اختياري)" class="input" />
         </div>
-        <label class="flex items-center gap-2 text-xs text-[#a1a1a6] pt-1 cursor-pointer">
-          <input id="loginDiscordActiveInput" type="checkbox" class="rounded accent-[#2997ff]" />
-          نشط الآن على ديسكورد
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-secondary);cursor:pointer;">
+          <input id="loginDiscordActiveInput" type="checkbox" />
+          تفعيل حالة ديسكورد عند الدخول
         </label>
+        <button onclick="handleLoginOrRegister()" class="btn btn-accent" style="width:100%;padding:12px;margin-top:6px;">متابعة</button>
       </div>
-      <button onclick="handleLoginOrRegister()" class="swm-btn-primary w-full py-3 text-sm">متابعة</button>
     </div>
   </div>
 
-  <!-- 2) نافذة منبثقة للأوائل اليوم (تصميم زجاجي فاتح + زر إخفاء) -->
-  <div id="leadersPopup" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-    <div class="swm-leaders-modal w-full max-w-4xl p-6 sm:p-8 space-y-6">
-      <div class="flex items-center justify-between gap-4 border-b border-black/10 pb-4">
+  <!-- Avatar Change Modal -->
+  <div id="avatarModal" class="overlay">
+    <div class="panel" style="width:100%;max-width:420px;">
+      <div class="panel-header" style="margin-bottom:12px;">
         <div>
-          <p class="text-xs font-medium text-black/55">ملخص اليوم</p>
-          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight">أوائل المجموعة اليوم</h2>
+          <div class="eyebrow">Profile Photo</div>
+          <h3 class="title-md">تغيير الصورة الشخصية</h3>
         </div>
-        <button onclick="hideLeadersPopup()" class="px-5 py-2 rounded-full bg-black text-white text-xs sm:text-sm font-medium hover:opacity-85">
-          إخفاء
-        </button>
+        <button onclick="closeAvatarModal()" class="btn btn-ghost" style="padding:6px 14px;font-size:12px;">إغلاق</button>
       </div>
-      <div id="leaderboardTodayList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[60vh] overflow-y-auto pr-1"></div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="avatarUrlModalInput" type="url" placeholder="ضع رابط صورة جديد (URL)..." class="input" />
+        <label class="btn btn-ghost" style="text-align:center;cursor:pointer;">
+          أو ارفع صورة من جهازك
+          <input id="avatarFileInput" type="file" accept="image/*" class="hidden" onchange="handleAvatarFileChange(event)" />
+        </label>
+        <button onclick="saveAvatarUrl()" class="btn btn-accent" style="padding:11px;">حفظ الصورة</button>
+      </div>
     </div>
   </div>
 
-  <!-- الواجهة الرئيسية -->
-  <div id="mainApp" class="hidden">
-    <nav class="swm-nav">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3 text-xs sm:text-sm">
-        <div class="flex items-center gap-3 min-w-0">
-          <img id="avatarImg" src="" alt="" class="w-7 h-7 rounded-full object-cover hidden" />
-          <span id="headerUserName" class="font-semibold truncate"></span>
-          <span id="syncBadge" class="text-[11px] text-[#8e8e93] hidden sm:inline">متصل بـ Vercel لايف</span>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <select onchange="setTheme(this.value)" class="swm-pill px-2.5 py-1 text-xs outline-none hidden sm:inline">
-            <option value="apple" class="bg-[#111216]">Apple</option>
-            <option value="aurora" class="bg-[#111216]">Aurora</option>
-            <option value="emerald" class="bg-[#111216]">Emerald</option>
-          </select>
-          <button onclick="showLeadersPopup()" class="swm-pill px-3.5 py-1.5 text-xs">أوائل اليوم</button>
-          <button onclick="syncNow(true)" class="swm-btn-primary px-3.5 py-1.5 text-xs">مزامنة</button>
-          <button onclick="logoutUser()" class="text-[#8e8e93] hover:text-white px-2 text-xs">خروج</button>
-        </div>
+  <!-- Discord-style User Profile Modal -->
+  <div id="userProfileModal" class="overlay" onclick="if(event.target===this)closeUserProfile()">
+    <div class="profile-sheet">
+      <div id="profileBannerBox" class="profile-banner">
+        <button onclick="closeUserProfile()" class="btn btn-ghost" style="position:absolute;top:12px;left:12px;background:rgba(11,12,16,0.65);color:#fff;border-color:rgba(255,255,255,0.25);padding:6px 14px;font-size:12px;">إغلاق</button>
+        <button id="profileChangeBannerBtn" onclick="changeProfileBanner()" class="btn btn-ghost hidden" style="position:absolute;top:12px;right:12px;background:rgba(11,12,16,0.65);color:#fff;border-color:rgba(255,255,255,0.25);padding:6px 12px;font-size:11px;">تغيير الخلفية</button>
       </div>
-    </nav>
-
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-9 space-y-10">
-      <section class="text-center space-y-2 py-2">
-        <p id="headerDiscordMeta" class="text-xs text-[#8e8e93]">ديسكورد: غير مربوط</p>
-        <h1 class="text-4xl sm:text-6xl font-semibold tracking-tight">ذاكر بتركيز.</h1>
-        <p id="weekResetBadge" class="text-xs text-[#8e8e93]"></p>
-      </section>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div id="incomingInvitesBox" class="space-y-2"></div>
-        <div id="outgoingInvitesBox" class="space-y-2"></div>
-      </div>
-
-      <div class="swm-bento">
-        <section id="timerSection" class="swm-glass swm-glass-glow swm-col-7 p-7 sm:p-10 space-y-7">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p id="roundLabel" class="text-xs text-[#8e8e93]">الجولة 1 من 4</p>
-              <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight mt-1">مؤقت التركيز</h2>
-            </div>
-            <div class="flex items-center gap-2 swm-pill px-4 py-2">
-              <span class="text-xs text-[#8e8e93]">حالتك:</span>
-              <select id="timerActivitySelect" onchange="setActivityStatus(this.value)" class="bg-transparent text-xs sm:text-sm font-medium outline-none">
-                <option value="active" class="bg-[#111216]">نشط (أذاكر الآن)</option>
-                <option value="idle" class="bg-[#111216]">متصل (غير نشط الآن)</option>
-                <option value="afk" class="bg-[#111216]">AFK</option>
-                <option value="offline" class="bg-[#111216]">غير نشط</option>
-              </select>
+      <div class="profile-body">
+        <div class="profile-avatar-wrap">
+          <div style="display:flex;align-items:flex-end;gap:12px;min-width:0;">
+            <div id="profileAvatarBox" class="profile-avatar"></div>
+            <div style="padding-bottom:4px;min-width:0;">
+              <h3 id="profileNameTitle" style="margin:0;font-size:20px;font-weight:700;"></h3>
+              <div id="profileDiscordSub" class="muted" style="font-size:12px;"></div>
             </div>
           </div>
+          <button id="profileChangeAvatarBtn" onclick="openAvatarModal()" class="btn btn-ghost hidden" style="padding:6px 12px;font-size:11px;">تغيير الصورة</button>
+        </div>
 
-          <div class="flex flex-col items-center gap-5">
-            <div id="timerRing" class="swm-ring">
-              <div class="swm-ring-core">
-                <div id="timerDisplay" class="text-5xl font-light tracking-tight tabular-nums">25:00</div>
-                <span id="timerModeTag" class="text-xs text-[#8e8e93] mt-1">تركيز</span>
+        <div class="profile-stats">
+          <div class="profile-stat">
+            <span class="muted" style="font-size:11px;">نجوم الشهر</span>
+            <strong id="profileStarsVal" class="stars-row"></strong>
+          </div>
+          <div class="profile-stat">
+            <span class="muted" style="font-size:11px;">أيام غياب الشهر</span>
+            <strong id="profileAbsentVal" style="color:var(--warn);">0</strong>
+          </div>
+          <div class="profile-stat">
+            <span class="muted" style="font-size:11px;">ساعات الأسبوع</span>
+            <strong id="profileWeeklyVal">0h</strong>
+          </div>
+        </div>
+
+        <div>
+          <div class="eyebrow" style="margin-bottom:6px;">خطة اليوم</div>
+          <div id="profilePlanBox"></div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="eyebrow" style="color:var(--danger);">سجل التحذيرات</span>
+            <span id="profileWarnCount" class="muted" style="font-size:11px;">0</span>
+          </div>
+          <div id="profileWarningsList" class="warn-log-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaders Popup -->
+  <div id="leadersPopup" class="overlay">
+    <div class="leaders-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid rgba(20,22,28,0.1);padding-bottom:14px;">
+        <div>
+          <div style="font-size:11px;font-weight:700;opacity:0.6;">DAILY STANDINGS</div>
+          <h2 style="margin:2px 0 0;font-size:26px;font-weight:700;">أوائل المجموعة اليوم</h2>
+        </div>
+        <button onclick="hideLeadersPopup()" class="btn" style="background:#14161c;color:#fff;padding:9px 20px;">إخفاء</button>
+      </div>
+      <div id="leaderboardTodayList" class="leaders-grid"></div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div id="mainApp" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <div class="brand-mark">SW</div>
+          <img id="avatarImg" src="" alt="" class="hidden" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid var(--line-strong);" />
+          <strong id="headerUserName" style="font-size:14px;white-space:nowrap;"></strong>
+          <button onclick="openAvatarModal()" class="btn btn-ghost" style="padding:5px 11px;font-size:11px;">تغيير الصورة</button>
+          <span id="syncBadge" class="muted" style="font-size:11px;">متصل بـ Vercel لايف</span>
+        </div>
+        <div class="nav-actions">
+          <select onchange="setTheme(this.value)" class="select" style="width:auto;padding:7px 12px;border-radius:999px;font-size:12px;">
+            <option value="obsidian">Obsidian Gold</option>
+            <option value="nord">Nord Cobalt</option>
+            <option value="ivory">Ivory Editorial</option>
+          </select>
+          <button onclick="showLeadersPopup()" class="btn btn-ghost">أوائل اليوم</button>
+          <button onclick="syncNow(true)" class="btn btn-accent">مزامنة</button>
+          <button onclick="logoutUser()" class="btn btn-ghost">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="hero-strip">
+        <div class="panel">
+          <div class="eyebrow">Editorial Study Room</div>
+          <h1 class="title-lg">إيقاع هادئ. إنتاجية أعلى.</h1>
+          <p class="muted" style="margin-top:10px;max-width:56ch;">
+            مؤقت مشترك، حالة حضور وديسكورد، دعوات فورية، تقييم أسبوعي يتصفر تلقائياً، وخطة اليوم المقفولة 24 ساعة.
+          </p>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--ink-secondary);">
+            <span id="headerDiscordMeta">ديسكورد: غير مربوط</span>
+            <span>•</span>
+            <span id="weekResetBadge"></span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="eyebrow">Live Snapshot</div>
+          <div class="kpi-grid" style="margin-top:12px;">
+            <div class="kpi"><span class="muted">المتصلون الآن</span><div id="kpiOnline" class="kpi-val">0</div></div>
+            <div class="kpi"><span class="muted">يذاكرون الآن</span><div id="kpiStudying" class="kpi-val">0</div></div>
+            <div class="kpi"><span class="muted">ساعات اليوم</span><div id="kpiHours" class="kpi-val">0.0h</div></div>
+            <div class="kpi"><span class="muted">المهام المفتوحة</span><div id="kpiTasks" class="kpi-val">0</div></div>
+          </div>
+        </div>
+      </section>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+        <div id="incomingInvitesBox"></div>
+        <div id="outgoingInvitesBox"></div>
+      </div>
+
+      <!-- Private Co-op Room Banner -->
+      <div id="coopRoomBanner" class="room-banner hidden">
+        <div>
+          <div class="eyebrow">Private Study Room</div>
+          <div id="coopRoomTitle" style="font-weight:700;font-size:15px;margin-top:2px;">روم مذاكرة مشتركة</div>
+          <div id="coopRoomTimerText" class="muted" style="font-size:12px;">تايمر الروم: 25:00</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button id="coopToggleBtn" onclick="toggleCoopTimer()" class="btn btn-accent" style="padding:8px 16px;font-size:12px;">تشغيل تايمر الروم</button>
+          <button onclick="leaveCoopRoom()" class="btn btn-ghost" style="padding:8px 14px;font-size:12px;">مغادرة الروم</button>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <div style="display:flex;flex-direction:column;gap:22px;min-width:0;">
+          <section class="bento-main">
+            <div class="panel" id="timerSection">
+              <div class="panel-header">
+                <div>
+                  <div class="eyebrow" id="roundLabel">الجولة 1 من 4</div>
+                  <h2 class="title-md">استوديو المؤقت</h2>
+                </div>
+                <select id="timerActivitySelect" onchange="setActivityStatus(this.value)" class="select" style="width:auto;padding:8px 14px;border-radius:999px;">
+                  <option value="active">نشط (أذاكر الآن)</option>
+                  <option value="idle">متصل (غير نشط الآن)</option>
+                  <option value="afk">AFK</option>
+                  <option value="offline">غير نشط</option>
+                </select>
+              </div>
+
+              <div class="timer-stage">
+                <div id="timerRing" class="dial">
+                  <div class="dial-inner">
+                    <div id="timerDisplay" class="dial-time">25:00</div>
+                    <div id="timerModeTag" class="muted">تركيز</div>
+                  </div>
+                </div>
+                <div>
+                  <div class="preset-grid">
+                    <label class="preset-box"><span>مذاكرة (د)</span><input id="focusMinutesInput" type="number" min="1" max="180" value="25" onchange="applyTimerSettings()" /></label>
+                    <label class="preset-box"><span>بريك (د)</span><input id="breakMinutesInput" type="number" min="1" max="60" value="5" onchange="applyTimerSettings()" /></label>
+                    <label class="preset-box"><span>الجولات</span><input id="roundsInput" type="number" min="1" max="12" value="4" onchange="applyTimerSettings()" /></label>
+                  </div>
+                  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button id="toggleTimerBtn" onclick="toggleTimer()" class="btn btn-accent" style="padding:11px 24px;">تشغيل التايمر</button>
+                    <button onclick="resetTimer()" class="btn btn-ghost">إعادة ضبط</button>
+                    <button onclick="playBell()" class="btn btn-ghost">رن الجرس</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line-subtle);font-size:12px;color:var(--ink-secondary);">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span id="myActivityDot" class="dot dot-idle"></span>
+                  <span id="myActivityText">حالتك في المؤقت: متصل</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span id="myDiscordDot" class="dot dot-off"></span>
+                  <span id="myDiscordText">ديسكورد: غير نشط</span>
+                  <button onclick="toggleDiscordPresence()" class="btn btn-ghost" style="padding:4px 12px;font-size:11px;">تبديل ديسكورد</button>
+                </div>
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-3 w-full max-w-xl">
-              <label class="rounded-2xl bg-white/90 text-[#1d1d1f] p-3.5 text-center text-xs">
-                مذاكرة (د)
-                <input id="focusMinutesInput" type="number" min="1" max="180" value="25" onchange="applyTimerSettings()" class="mt-1 w-full bg-transparent text-center text-xl font-semibold outline-none" />
-              </label>
-              <label class="rounded-2xl bg-white/90 text-[#1d1d1f] p-3.5 text-center text-xs">
-                بريك (د)
-                <input id="breakMinutesInput" type="number" min="1" max="60" value="5" onchange="applyTimerSettings()" class="mt-1 w-full bg-transparent text-center text-xl font-semibold outline-none" />
-              </label>
-              <label class="rounded-2xl bg-white/90 text-[#1d1d1f] p-3.5 text-center text-xs">
-                الجولات
-                <input id="roundsInput" type="number" min="1" max="12" value="4" onchange="applyTimerSettings()" class="mt-1 w-full bg-transparent text-center text-xl font-semibold outline-none" />
-              </label>
+            <div class="panel" id="curveSection">
+              <div class="panel-header">
+                <div>
+                  <div class="eyebrow">Weekly Velocity</div>
+                  <h2 class="title-md">كيرف أيام الأسبوع</h2>
+                </div>
+                <select id="curveUserSelect" onchange="renderWeeklyCurve()" class="select" style="width:auto;padding:8px 12px;"></select>
+              </div>
+              <div id="weeklyCurveContainer" style="background:var(--bg-elevated);border:1px solid var(--line-subtle);border-radius:20px;padding:14px;"></div>
+            </div>
+          </section>
+
+          <section class="panel" id="peopleSection">
+            <div class="panel-header">
+              <div>
+                <div class="eyebrow">Presence & Invites</div>
+                <h2 class="title-md">اللي بيذاكروا دلوقتي</h2>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input id="inviteTargetInput" type="text" placeholder="اسم أو Discord ID" class="input" style="width:170px;" />
+                <input id="inviteRoomNameInput" type="text" placeholder="اسم الروم (اختياري)" class="input" style="width:160px;" />
+                <button onclick="sendStudyInvite()" class="btn btn-accent">إرسال دعوة</button>
+              </div>
+            </div>
+            <div id="activeStudiersList" class="people-grid"></div>
+          </section>
+
+          <section class="bento-sub">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="eyebrow">Peer Accountability</div>
+                  <h2 class="title-md">سجل التقييم اليومي</h2>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px;">
+                <select id="reviewTargetSelect" class="select"></select>
+                <select id="reviewScoreSelect" class="select">
+                  <option value="5">5 / 5 ممتاز</option>
+                  <option value="4">4 / 5 جيد جداً</option>
+                  <option value="3">3 / 5 مقبول</option>
+                  <option value="2">2 / 5 ضعيف</option>
+                  <option value="1">1 / 5 يحتاج التزام</option>
+                </select>
+                <input id="reviewNoteInput" type="text" placeholder="ملاحظة اليوم..." class="input" />
+                <button onclick="submitPeerReview()" class="btn btn-accent">تقييم</button>
+              </div>
+              <div id="peerReviewsSummary" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;"></div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-center gap-3">
-              <button id="toggleTimerBtn" onclick="toggleTimer()" class="swm-btn-primary px-8 py-3 text-sm">تشغيل التايمر</button>
-              <button onclick="resetTimer()" class="swm-pill px-5 py-3 text-sm">إعادة ضبط</button>
-              <button onclick="playBell()" class="swm-pill px-5 py-3 text-sm">رن الجرس</button>
+            <div class="panel" id="sharedTasksSection">
+              <div class="panel-header">
+                <div>
+                  <div class="eyebrow">Shared Queue</div>
+                  <h2 class="title-md">المهام المشتركة</h2>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:12px;">
+                <input id="taskInput" type="text" placeholder="أضف مهمة..." class="input" />
+                <button onclick="addTask()" class="btn btn-accent">إضافة</button>
+              </div>
+              <ul id="tasksList" class="task-list"></ul>
             </div>
-          </div>
+          </section>
 
-          <div class="border-t border-white/10 pt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#a1a1a6]">
-            <div class="flex items-center gap-2">
-              <span id="myActivityDot" class="swm-dot swm-dot--idle"></span>
-              <span id="myActivityText">حالتك في المؤقت: متصل</span>
+          <section class="panel" id="recordsSection">
+            <div class="panel-header">
+              <div>
+                <div class="eyebrow">Monthly Stars • Weekly Hours • 24h Daily Plan</div>
+                <h2 class="title-md">سجل كل واحد والنجوم والتحذيرات وخطة اليوم</h2>
+                <p class="muted" style="margin-top:4px;">النجوم تُحسب من ساعات آخر أسبوع (3h=★، 6h=★★★، 12h+=★★★★★) وتتصفر كل شهر. خطة اليوم تقفل 24 ساعة بعد كتابتها.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="warnTargetSelect" class="select" style="width:170px;padding:8px 12px;"></select>
+                <input id="warnReasonInput" type="text" placeholder="سبب التحذير..." class="input" style="width:175px;padding:8px 12px;" />
+                <button onclick="issueWarning()" class="btn btn-ghost" style="border-color:var(--danger);color:var(--danger);">إصدار تحذير</button>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <span id="myDiscordDot" class="swm-dot swm-dot--off"></span>
-              <span id="myDiscordText">ديسكورد: غير نشط</span>
-              <button onclick="toggleDiscordPresence()" class="swm-pill px-3 py-1 text-white">تبديل ديسكورد</button>
-            </div>
-          </div>
-        </section>
-
-        <section id="curveSection" class="swm-glass swm-col-5 p-7 sm:p-9 flex flex-col justify-between gap-5">
-          <div class="flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <h2 class="text-2xl font-semibold tracking-tight">كيرف أيام الأسبوع</h2>
-              <p class="text-xs text-[#8e8e93]">ساعات كل شخص من السبت للجمعة</p>
-            </div>
-            <select id="curveUserSelect" onchange="renderWeeklyCurve()" class="swm-input text-xs sm:text-sm py-2 max-w-[180px]"></select>
-          </div>
-          <div id="weeklyCurveContainer" class="rounded-2xl bg-black/40 border border-white/10 p-4 flex-1 flex items-center"></div>
-        </section>
-      </div>
-
-      <section id="peopleSection" class="swm-glass p-7 sm:p-9 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 class="text-2xl font-semibold tracking-tight">اللي بيذاكروا دلوقتي</h2>
-            <p class="text-xs text-[#8e8e93]">حالة الحضور، ديسكورد، وإرسال دعوة مباشرة.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="inviteTargetInput" type="text" placeholder="اسم أو Discord ID" class="swm-input text-sm max-w-[220px]" />
-            <button onclick="sendStudyInvite()" class="swm-btn-primary px-5 py-2.5 text-sm">إرسال دعوة</button>
-          </div>
+            <div id="memberRecordsGrid" class="record-grid"></div>
+          </section>
         </div>
-        <div id="activeStudiersList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-      </section>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section class="swm-glass lg:col-span-7 p-7 sm:p-9 space-y-5">
-          <div>
-            <h2 class="text-2xl font-semibold tracking-tight">سجل التقييم اليومي</h2>
-            <p class="text-xs text-[#8e8e93]">تقييم الأعضاء لبعضهم فقط — يتجمع ويتصفر أسبوعياً.</p>
+        <aside class="panel side-roster" id="sideRoster">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="eyebrow">Live Squad</div>
+              <h3 class="title-md" style="font-size:17px;">بيذاكروا في الروم</h3>
+            </div>
+            <span id="rosterCountBadge" class="muted" style="font-size:12px;">0</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-            <select id="reviewTargetSelect" class="swm-input text-sm"></select>
-            <select id="reviewScoreSelect" class="swm-input text-sm">
-              <option value="5">5 / 5 ممتاز</option>
-              <option value="4">4 / 5 جيد جداً</option>
-              <option value="3">3 / 5 مقبول</option>
-              <option value="2">2 / 5 ضعيف</option>
-              <option value="1">1 / 5 يحتاج التزام</option>
-            </select>
-            <input id="reviewNoteInput" type="text" placeholder="ملاحظة اليوم..." class="swm-input text-sm" />
-            <button onclick="submitPeerReview()" class="swm-btn-primary py-2.5 text-sm">تقييم</button>
-          </div>
-          <div id="peerReviewsSummary" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </section>
-
-        <section class="swm-glass lg:col-span-5 p-7 sm:p-9 space-y-5">
-          <h2 class="text-2xl font-semibold tracking-tight">المهام المشتركة</h2>
-          <div class="flex gap-2">
-            <input id="taskInput" type="text" placeholder="أضف مهمة..." class="swm-input flex-1 text-sm" />
-            <button onclick="addTask()" class="swm-btn-primary px-5 py-2.5 text-sm">إضافة</button>
-          </div>
-          <ul id="tasksList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></ul>
-        </section>
+          <div id="sideStudyRoster" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </aside>
       </div>
     </main>
   </div>
@@ -429,8 +914,15 @@
   <script>
     const ONLINE_WINDOW_MS = 2 * 60 * 1000;
     const AFK_THRESHOLD_MS = 60 * 1000;
+    const PLAN_LOCK_MS = 24 * 60 * 60 * 1000;
+    const LOCAL_STATE_KEY = 'swm_shared_state_v6_fix';
 
-    let sharedState = { users: {}, tasks: [], sessions: [], invites: [], peerReviews: [] };
+    let sharedState = { users: {}, tasks: [], sessions: [], invites: [], peerReviews: [], warnings: [], rooms: {}, dailyPlans: {} };
+    let activeCoopRoomId = null;
+    let coopTimerSeconds = 25 * 60;
+    let coopTimerRunning = false;
+    let coopTimerInterval = null;
+    let bellStopTimeout = null;
     let currentUser = null;
     let lastInteractionAt = Date.now();
     const notifiedAfkUsers = new Set();
@@ -446,7 +938,7 @@
 
     function setTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('swm_theme', theme);
+      localStorage.setItem('swm_atelier_theme', theme);
     }
 
     ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(ev => {
@@ -465,8 +957,19 @@
     const norm = (v = '') => String(v).trim().replace(/^@/, '').toLowerCase();
 
     async function hashPassword(pw) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pw)));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      try {
+        if (window.crypto && window.crypto.subtle && window.isSecureContext) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pw)));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (_) {}
+      let h = 2166136261;
+      const s = String(pw);
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fnv_' + (h >>> 0).toString(16);
     }
 
     function todayKey(dateObj = new Date()) {
@@ -480,6 +983,10 @@
       return `${d.getUTCFullYear()}-W${todayKey(d)}`;
     }
 
+    function currentMonthKey(dateObj = new Date()) {
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}`;
+    }
+
     const formatClock = ts => ts ? new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '--:--';
 
     function showToast(title, text) {
@@ -487,52 +994,278 @@
       const id = 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
       const el = document.createElement('div');
       el.id = id;
-      el.className = 'pointer-events-auto swm-leaders-modal p-4 space-y-1';
-      el.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-semibold">${escapeHtml(title)}</span>
-          <button onclick="document.getElementById('${id}')?.remove()" class="text-xs text-black/50">✕</button>
-        </div>
-        <p class="text-xs text-black/75">${escapeHtml(text)}</p>
-      `;
+      el.className = 'toast';
+      el.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;"><strong>${escapeHtml(title)}</strong><button onclick="document.getElementById('${id}')?.remove()" style="border:0;background:none;cursor:pointer;">✕</button></div><div style="opacity:0.78;margin-top:4px;">${escapeHtml(text)}</div>`;
       c.appendChild(el);
       setTimeout(() => el.remove(), 6500);
     }
 
+    function openAvatarModal() {
+      if (!currentUser) return;
+      document.getElementById('avatarUrlModalInput').value = currentUser.avatarUrl && !currentUser.avatarUrl.startsWith('data:') ? currentUser.avatarUrl : '';
+      document.getElementById('avatarModal').classList.add('open');
+    }
+
+    function closeAvatarModal() {
+      document.getElementById('avatarModal').classList.remove('open');
+    }
+
+    function applyAvatarValue(url) {
+      if (!currentUser) return;
+      currentUser.avatarUrl = url;
+      touchMyPresence();
+      renderHeader();
+      renderMemberRecords();
+      renderLeaderboardToday();
+      showToast('تم التحديث', 'تم تغيير صورتك الشخصية للجميع.');
+      syncNow(true);
+    }
+
+    function saveAvatarUrl() {
+      const url = (document.getElementById('avatarUrlModalInput').value || '').trim();
+      if (!url) return showToast('تنبيه', 'اكتب رابط صورة أو ارفع صورة من جهازك.');
+      applyAvatarValue(url);
+      closeAvatarModal();
+    }
+
+    function handleAvatarFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 1.5 * 1024 * 1024) {
+        return showToast('تنبيه', 'حجم الصورة كبير، اختر صورة أقل من 1.5MB أو ضع رابط.');
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          applyAvatarValue(reader.result);
+          closeAvatarModal();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getPlanLockRemainingMs(userId) {
+      const plan = (sharedState.dailyPlans || {})[norm(userId)];
+      if (!plan || !plan.lockedUntil) return 0;
+      return Math.max(0, Number(plan.lockedUntil) - Date.now());
+    }
+
+    function formatRemaining(ms) {
+      const totalMin = Math.ceil(ms / 60000);
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return `${h}س ${m}د`;
+    }
+
+    function saveDailyPlan(userId) {
+      if (!currentUser || norm(userId) !== norm(currentUser.id)) return;
+      const uid = norm(currentUser.id);
+      const rem = getPlanLockRemainingMs(uid);
+      if (rem > 0) {
+        return showToast('مقفول 24 ساعة', `مينفعش تعدل خطة اليوم دلوقتي. باقي ${formatRemaining(rem)}.`);
+      }
+      const input = document.getElementById(`planInput_${uid}`);
+      const text = (input && input.value || '').trim();
+      if (!text) return showToast('تنبيه', 'اكتب هتخلص إيه النهارده الأول.');
+
+      const now = Date.now();
+      sharedState.dailyPlans = sharedState.dailyPlans || {};
+      sharedState.dailyPlans[uid] = {
+        userId: uid,
+        text,
+        done: false,
+        setAt: now,
+        lockedUntil: now + PLAN_LOCK_MS
+      };
+      showToast('تم الحفظ', 'خطة اليوم ظهرت للناس كلها ومقفولة 24 ساعة.');
+      renderAllViews();
+      syncNow(true);
+    }
+
+    function toggleDailyPlanDone(userId) {
+      if (!currentUser || norm(userId) !== norm(currentUser.id)) return;
+      const uid = norm(currentUser.id);
+      const plan = (sharedState.dailyPlans || {})[uid];
+      if (!plan) return;
+      plan.done = !plan.done;
+      renderAllViews();
+      syncNow(true);
+    }
+
+    function renderGoalBlock(userId) {
+      const uid = norm(userId);
+      const isMe = currentUser && norm(currentUser.id) === uid;
+      const plan = (sharedState.dailyPlans || {})[uid];
+      const rem = getPlanLockRemainingMs(uid);
+      const locked = rem > 0;
+
+      const checkHtml = plan
+        ? `<button onclick="${isMe ? `toggleDailyPlanDone('${escapeHtml(uid)}')` : ''}" class="check-btn ${plan.done ? 'checked' : ''}" title="${plan.done ? 'تم الإنجاز' : 'تحديد كمنجز'}" ${!isMe ? 'style="cursor:default;opacity:0.85;"' : ''}>✓</button>`
+        : `<span class="check-btn" style="opacity:0.35;cursor:default;">✓</span>`;
+
+      const textHtml = plan
+        ? `<span class="goal-text ${plan.done ? 'goal-done' : ''}">${escapeHtml(plan.text)}</span>`
+        : `<span class="muted" style="font-size:11px;">لم يحدد خطة اليوم بعد</span>`;
+
+      const lockHtml = locked
+        ? `<span class="lock-badge">مقفول · باقي ${formatRemaining(rem)}</span>`
+        : '';
+
+      const inputHtml = isMe && !locked
+        ? `<div style="display:flex;gap:6px;margin-top:4px;">
+             <input id="planInput_${escapeHtml(uid)}" type="text" placeholder="هخلص إيه النهارده..." class="input" style="padding:7px 10px;font-size:12px;" value="${escapeHtml(plan ? plan.text : '')}" />
+             <button onclick="saveDailyPlan('${escapeHtml(uid)}')" class="btn btn-accent" style="padding:7px 12px;font-size:11px;white-space:nowrap;">حفظ</button>
+           </div>`
+        : '';
+
+      return `
+        <div class="goal-box">
+          <div class="goal-row">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+              ${checkHtml}
+              ${textHtml}
+            </div>
+          </div>
+          ${lockHtml}
+          ${inputHtml}
+        </div>
+      `;
+    }
+
+    function getMonthAbsentDays(userId) {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const dayOfMonth = now.getDate();
+      const studiedDays = new Set(
+        (sharedState.sessions || [])
+          .filter(s => norm(s.userId) === norm(userId) && Number(s.durationSec || 0) > 0 && s.day)
+          .filter(s => {
+            const parts = String(s.day).split('-').map(Number);
+            return parts.length === 3 && parts[0] === year && (parts[1] - 1) === month && parts[2] <= dayOfMonth;
+          })
+          .map(s => s.day)
+      );
+      let absent = 0;
+      for (let d = 1; d <= dayOfMonth; d++) {
+        const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        if (!studiedDays.has(key)) absent += 1;
+      }
+      return absent;
+    }
+
+    function changeProfileBanner() {
+      if (!currentUser) return;
+      const choice = prompt('اكتب رابط صورة للخلفية أو كود لون (مثل #1e3a8a أو linear-gradient(...)):', currentUser.bannerUrl || '');
+      if (choice === null) return;
+      const val = choice.trim();
+      currentUser.bannerUrl = val;
+      touchMyPresence();
+      openUserProfile(currentUser.id);
+      syncNow(true);
+    }
+
+    function openUserProfile(userId) {
+      const uid = norm(userId);
+      const u = (sharedState.users || {})[uid] || { id: uid, name: uid };
+      const weeklyHours = getLast7DaysHours(uid);
+      const stars = calcStarsFromWeeklyHours(weeklyHours);
+      const absentDays = getMonthAbsentDays(uid);
+      const warns = getUserWarnings(uid);
+      const plan = (sharedState.dailyPlans || {})[uid];
+
+      const avBox = document.getElementById('profileAvatarBox');
+      if (u.avatarUrl) {
+        avBox.innerHTML = `<img src="${escapeHtml(u.avatarUrl)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
+      } else {
+        avBox.textContent = (u.name || uid).charAt(0).toUpperCase();
+      }
+
+      document.getElementById('profileNameTitle').textContent = u.name || uid;
+      document.getElementById('profileDiscordSub').textContent = u.discordId
+        ? `Discord: ${u.discordId} · ${u.discordActive ? 'نشط' : 'غير نشط'}`
+        : `Discord: ${u.discordActive ? 'نشط' : 'غير مربوط'}`;
+
+      const changeBtn = document.getElementById('profileChangeAvatarBtn');
+      const changeBannerBtn = document.getElementById('profileChangeBannerBtn');
+      const bannerBox = document.getElementById('profileBannerBox');
+      if (bannerBox) {
+        if (u.bannerUrl && (u.bannerUrl.startsWith('http') || u.bannerUrl.startsWith('data:'))) {
+          bannerBox.style.background = `center/cover no-repeat url("${u.bannerUrl.replace(/"/g, '')}")`;
+        } else if (u.bannerUrl) {
+          bannerBox.style.background = u.bannerUrl;
+        } else {
+          bannerBox.style.background = 'linear-gradient(135deg, var(--accent), var(--accent-2))';
+        }
+      }
+      if (currentUser && norm(currentUser.id) === uid) {
+        changeBtn.classList.remove('hidden');
+        if (changeBannerBtn) changeBannerBtn.classList.remove('hidden');
+      } else {
+        changeBtn.classList.add('hidden');
+        if (changeBannerBtn) changeBannerBtn.classList.add('hidden');
+      }
+
+      document.getElementById('profileStarsVal').textContent = `${'★'.repeat(stars)}${'☆'.repeat(5 - stars)} (${stars}/5)`;
+      document.getElementById('profileAbsentVal').textContent = `${absentDays} يوم`;
+      document.getElementById('profileWeeklyVal').textContent = `${weeklyHours}h`;
+
+      document.getElementById('profilePlanBox').innerHTML = plan
+        ? `<div class="goal-box"><div class="goal-row"><span class="check-btn ${plan.done ? 'checked' : ''}" style="cursor:default;">✓</span><span class="goal-text ${plan.done ? 'goal-done' : ''}">${escapeHtml(plan.text)}</span></div></div>`
+        : `<div class="muted" style="font-size:12px;">لا توجد خطة مسجلة اليوم.</div>`;
+
+      document.getElementById('profileWarnCount').textContent = `${warns.length} تحذير`;
+      const wList = document.getElementById('profileWarningsList');
+      if (!warns.length) {
+        wList.innerHTML = `<div class="muted" style="font-size:12px;">لا توجد تحذيرات على هذا العضو.</div>`;
+      } else {
+        wList.innerHTML = warns.slice().reverse().map(w => `
+          <div class="warn-log-item">
+            <div style="font-weight:700;color:var(--danger);">تحذير: ${escapeHtml(w.reason || 'تحذير إداري')}</div>
+            <div class="muted" style="font-size:11px;margin-top:2px;">بواسطة ${escapeHtml(w.byName || 'مشرف')} · ${formatClock(w.createdAt)}</div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('userProfileModal').classList.add('open');
+    }
+
+    function closeUserProfile() {
+      document.getElementById('userProfileModal').classList.remove('open');
+    }
+
     function showLeadersPopup() {
       renderLeaderboardToday();
-      const el = document.getElementById('leadersPopup');
-      el.classList.remove('hidden');
-      el.classList.add('flex');
+      document.getElementById('leadersPopup').classList.add('open');
     }
 
     function hideLeadersPopup() {
-      const el = document.getElementById('leadersPopup');
-      el.classList.add('hidden');
-      el.classList.remove('flex');
+      document.getElementById('leadersPopup').classList.remove('open');
     }
 
     async function handleLoginOrRegister() {
       const errEl = document.getElementById('loginErrorMsg');
-      const name = (document.getElementById('loginNameInput').value || '').trim();
-      const password = document.getElementById('loginPasswordInput').value || '';
-      const avatarUrl = (document.getElementById('loginAvatarInput').value || '').trim();
-      const discordId = (document.getElementById('loginDiscordInput').value || '').trim();
-      const discordActive = document.getElementById('loginDiscordActiveInput').checked;
+      const name = (document.getElementById('loginNameInput')?.value || '').trim();
+      const password = document.getElementById('loginPasswordInput')?.value || '';
+      const avatarUrl = (document.getElementById('loginAvatarInput')?.value || '').trim();
+      const discordId = (document.getElementById('loginDiscordInput')?.value || '').trim();
+      const discordActive = Boolean(document.getElementById('loginDiscordActiveInput')?.checked);
 
       if (!name || password.length < 3) {
-        errEl.textContent = 'اكتب الاسم وكلمة مرور (3 أحرف على الأقل)';
+        if (errEl) errEl.textContent = 'اكتب الاسم وكلمة مرور (3 أحرف على الأقل)';
         return;
       }
-      errEl.textContent = '';
+      if (errEl) errEl.textContent = '';
 
-      await syncNow(false);
+      try { await syncNow(false); } catch (_) {}
+
       const userKey = norm(name);
       const pwHash = await hashPassword(password);
+      sharedState.users = sharedState.users || {};
       const existing = sharedState.users[userKey];
 
       if (existing && existing.passwordHash && existing.passwordHash !== pwHash) {
-        errEl.textContent = 'كلمة المرور غير صحيحة لهذا الاسم';
+        if (errEl) errEl.textContent = 'كلمة المرور غير صحيحة لهذا الاسم';
         return;
       }
 
@@ -550,12 +1283,13 @@
       sharedState.users[userKey] = Object.assign({}, existing || {}, currentUser);
       localStorage.setItem('study_auth_user_key', userKey);
 
-      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('open');
       document.getElementById('mainApp').classList.remove('hidden');
 
       renderHeader();
       renderActivityIndicators();
-      await syncNow(true);
+      renderAllViews();
+      syncNow(true).catch(() => {});
 
       if (!leadersShownOnce) {
         leadersShownOnce = true;
@@ -569,7 +1303,7 @@
       stopTimerInterval(false);
       hideLeadersPopup();
       document.getElementById('mainApp').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginScreen').classList.add('open');
     }
 
     function mergeInvites(remoteList = [], localList = []) {
@@ -594,15 +1328,31 @@
       if (!target) return showToast('تنبيه', 'اكتب اسم الشخص أو Discord ID أولاً');
 
       sharedState.invites = sharedState.invites || [];
+      const roomInput = document.getElementById('inviteRoomNameInput');
+      const roomName = (roomInput && roomInput.value || '').trim() || `روم ${currentUser.name}`;
+      const roomId = 'room_' + [norm(currentUser.id), target].sort().join('_');
+      sharedState.rooms = sharedState.rooms || {};
+      sharedState.rooms[roomId] = Object.assign({}, sharedState.rooms[roomId] || {}, {
+        id: roomId,
+        name: roomName,
+        members: [currentUser.name, target],
+        seconds: Math.max(60, Number(document.getElementById('focusMinutesInput').value || 25) * 60),
+        running: true,
+        updatedAt: Date.now()
+      });
       sharedState.invites.push({
         id: 'inv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
         fromId: norm(currentUser.id),
         fromName: currentUser.name,
         toTarget: target,
+        roomId,
+        roomName,
         status: 'pending',
         createdAt: Date.now()
       });
       if (!presetTarget && input) input.value = '';
+      if (roomInput) roomInput.value = '';
+      enterCoopRoom(roomId, [currentUser.name, target], roomName);
       showToast('تم الإرسال', `دعوة مذاكرة إلى ${target}`);
       syncNow(true);
     }
@@ -612,7 +1362,12 @@
       if (!inv) return;
       inv.status = accept ? 'accepted' : 'declined';
       inv.respondedAt = Date.now();
-      if (accept && !timerRunning) startTimerInterval();
+      if (accept) {
+        const roomId = inv.roomId || ('room_' + [norm(inv.fromId), norm(currentUser.id)].sort().join('_'));
+        const roomName = inv.roomName || (sharedState.rooms && sharedState.rooms[roomId] && sharedState.rooms[roomId].name) || `روم ${inv.fromName}`;
+        enterCoopRoom(roomId, [inv.fromName, currentUser.name], roomName);
+        if (!timerRunning) startTimerInterval();
+      }
       renderIncomingInvites();
       renderOutgoingInvites();
       syncNow(true);
@@ -632,11 +1387,11 @@
         }
       });
       box.innerHTML = mine.map(inv => `
-        <div class="swm-glass px-5 py-3.5 flex items-center justify-between gap-3">
-          <span class="text-sm">دعوة من <strong>${escapeHtml(inv.fromName)}</strong></span>
-          <div class="flex gap-2">
-            <button onclick="respondInvite('${inv.id}', true)" class="swm-btn-primary px-4 py-1.5 text-xs">قبول</button>
-            <button onclick="respondInvite('${inv.id}', false)" class="swm-pill px-4 py-1.5 text-xs">رفض</button>
+        <div class="panel" style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <span style="font-size:13px;">دعوة من <strong>${escapeHtml(inv.fromName)}</strong></span>
+          <div style="display:flex;gap:8px;">
+            <button onclick="respondInvite('${inv.id}', true)" class="btn btn-accent" style="padding:6px 14px;font-size:12px;">قبول</button>
+            <button onclick="respondInvite('${inv.id}', false)" class="btn btn-ghost" style="padding:6px 14px;font-size:12px;">رفض</button>
           </div>
         </div>
       `).join('');
@@ -648,19 +1403,14 @@
       const sent = (sharedState.invites || []).filter(i => norm(i.fromId) === norm(currentUser.id)).slice(-2).reverse();
       box.innerHTML = sent.map(inv => {
         const label = inv.status === 'accepted' ? 'مقبولة' : (inv.status === 'declined' ? 'مرفوضة' : 'قيد الانتظار');
-        return `
-          <div class="swm-glass px-5 py-3 flex items-center justify-between gap-3 text-xs">
-            <span>دعوة إلى <strong>${escapeHtml(inv.toTarget)}</strong></span>
-            <span class="text-[#8e8e93]">${label}</span>
-          </div>
-        `;
+        return `<div class="panel" style="padding:12px 18px;display:flex;justify-content:space-between;font-size:12px;"><span>دعوة إلى <strong>${escapeHtml(inv.toTarget)}</strong></span><span class="muted">${label}</span></div>`;
       }).join('');
     }
 
     function pruneExpiredWeekData() {
       const wk = currentWeekKey();
       sharedState.peerReviews = (sharedState.peerReviews || []).filter(r => r.weekKey === wk);
-      document.getElementById('weekResetBadge').textContent = `الأسبوع الحالي: ${wk}`;
+      document.getElementById('weekResetBadge').textContent = `الأسبوع: ${wk}`;
     }
 
     function checkAndNotifyAfkUsers() {
@@ -676,6 +1426,21 @@
           notifiedAfkUsers.delete(u.id);
         }
       });
+    }
+
+    function renderKpis() {
+      const now = Date.now();
+      const users = Object.values(sharedState.users || {});
+      const online = users.filter(u => now - (u.lastSeen || 0) <= ONLINE_WINDOW_MS);
+      const studying = online.filter(u => u.activityStatus === 'active' || u.isStudying);
+      const day = todayKey();
+      const todaySec = (sharedState.sessions || []).filter(s => s.day === day).reduce((a, s) => a + Number(s.durationSec || 0), 0);
+      const openTasks = (sharedState.tasks || []).filter(t => !t.done).length;
+
+      document.getElementById('kpiOnline').textContent = String(online.length);
+      document.getElementById('kpiStudying').textContent = String(studying.length);
+      document.getElementById('kpiHours').textContent = `${(todaySec / 3600).toFixed(1)}h`;
+      document.getElementById('kpiTasks').textContent = String(openTasks);
     }
 
     function renderLeaderboardToday() {
@@ -703,24 +1468,28 @@
 
       const rows = Object.values(totals).sort((a, b) => b.seconds - a.seconds);
       if (!rows.length) {
-        box.innerHTML = `<div class="col-span-full rounded-2xl bg-black/5 p-6 text-sm text-black/60 text-center">لا توجد جلسات مسجلة اليوم بعد.</div>`;
+        box.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;opacity:0.65;">لا توجد جلسات مسجلة اليوم بعد.</div>`;
         return;
       }
 
       box.innerHTML = rows.map((r, idx) => {
         const hours = (r.seconds / 3600).toFixed(2);
+        const plan = (sharedState.dailyPlans || {})[norm(r.userId)];
         const avatarHtml = r.avatarUrl
-          ? `<img src="${escapeHtml(r.avatarUrl)}" alt="" class="w-12 h-12 rounded-full object-cover" />`
-          : `<div class="w-12 h-12 rounded-full bg-black text-white flex items-center justify-center font-semibold">${escapeHtml(r.name.charAt(0))}</div>`;
+          ? `<img src="${escapeHtml(r.avatarUrl)}" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover;" />`
+          : `<div style="width:46px;height:46px;border-radius:50%;background:#14161c;color:#fff;display:grid;place-items:center;font-weight:700;">${escapeHtml(r.name.charAt(0))}</div>`;
         return `
-          <div class="rounded-2xl bg-white/85 p-4 flex items-center gap-3">
-            <span class="text-xs font-semibold text-black/50">#${idx + 1}</span>
-            ${avatarHtml}
-            <div class="min-w-0">
-              <div class="font-semibold text-sm truncate">${escapeHtml(r.name)}</div>
-              <div class="text-xs text-black/80">${hours} ساعة اليوم</div>
-              <div class="text-[11px] text-black/55">من ${formatClock(r.startTs)} إلى ${formatClock(r.endTs)}</div>
+          <div class="leader-tile">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <strong style="font-size:12px;opacity:0.55;">#${idx + 1}</strong>
+              ${avatarHtml}
+              <div style="min-width:0;">
+                <div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.name)}</div>
+                <div style="font-size:12px;">${hours} ساعة اليوم</div>
+                <div style="font-size:11px;opacity:0.6;">من ${formatClock(r.startTs)} إلى ${formatClock(r.endTs)}</div>
+              </div>
             </div>
+            ${plan ? `<div style="font-size:11px;padding-top:6px;border-top:1px solid rgba(20,22,28,0.08);">${plan.done ? '✓ ' : '• '}<span style="${plan.done ? 'text-decoration:line-through;color:#0f766e;' : ''}">${escapeHtml(plan.text)}</span></div>` : ''}
           </div>
         `;
       }).join('');
@@ -741,7 +1510,7 @@
 
       const selectedId = sel.value;
       if (!selectedId) {
-        container.innerHTML = `<div class="text-sm text-[#8e8e93] text-center py-6 w-full">لا توجد بيانات أسبوعية بعد.</div>`;
+        container.innerHTML = `<div class="muted" style="text-align:center;padding:26px;">لا توجد بيانات أسبوعية بعد.</div>`;
         return;
       }
 
@@ -753,28 +1522,26 @@
       const values = dayNames.map((_, idx) => {
         const d = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + idx);
         const key = todayKey(d);
-        const sec = (sharedState.sessions || [])
-          .filter(s => s.userId === selectedId && s.day === key)
-          .reduce((acc, s) => acc + Number(s.durationSec || 0), 0);
+        const sec = (sharedState.sessions || []).filter(s => s.userId === selectedId && s.day === key).reduce((a, s) => a + Number(s.durationSec || 0), 0);
         return Number((sec / 3600).toFixed(2));
       });
 
       const maxVal = Math.max(1, ...values);
-      const w = 720, h = 210, padX = 36, padY = 28;
-      const coords = values.map((v, i) => {
-        const x = padX + (i * (w - padX * 2)) / (values.length - 1);
-        const y = h - padY - (v / maxVal) * (h - padY * 2);
-        return [x, y, v];
-      });
-      const linePath = coords.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x} ${y}`).join(' ');
+      const w = 520, h = 210, padX = 30, padY = 30;
+      const coords = values.map((v, i) => [
+        padX + (i * (w - padX * 2)) / (values.length - 1),
+        h - padY - (v / maxVal) * (h - padY * 2),
+        v
+      ]);
+      const path = coords.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x} ${y}`).join(' ');
 
       container.innerHTML = `
-        <svg viewBox="0 0 ${w} ${h}" class="w-full h-52 overflow-visible">
-          <path d="${linePath}" fill="none" stroke="#f5f5f7" stroke-width="2.5" stroke-linecap="round" />
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:210px;overflow:visible;">
+          <path d="${path}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
           ${coords.map(([x, y, v], i) => `
-            <circle cx="${x}" cy="${y}" r="4.5" fill="#2997ff" />
-            <text x="${x}" y="${y - 11}" text-anchor="middle" fill="#f5f5f7" font-size="11">${v}h</text>
-            <text x="${x}" y="${h - 4}" text-anchor="middle" fill="#8e8e93" font-size="12">${dayNames[i]}</text>
+            <circle cx="${x}" cy="${y}" r="4.5" fill="var(--accent)" />
+            <text x="${x}" y="${y - 10}" text-anchor="middle" fill="currentColor" font-size="11">${v}h</text>
+            <text x="${x}" y="${h - 4}" text-anchor="middle" fill="var(--ink-secondary)" font-size="11">${dayNames[i]}</text>
           `).join('')}
         </svg>
       `;
@@ -829,9 +1596,7 @@
       const grouped = {};
 
       for (const r of reviews) {
-        if (!grouped[r.targetId]) {
-          grouped[r.targetId] = { targetId: r.targetId, name: r.targetName, weekScores: [], todayScores: [], lastNote: '' };
-        }
+        if (!grouped[r.targetId]) grouped[r.targetId] = { targetId: r.targetId, name: r.targetName, weekScores: [], todayScores: [], lastNote: '' };
         grouped[r.targetId].weekScores.push(r.score);
         if (r.day === day) {
           grouped[r.targetId].todayScores.push(r.score);
@@ -841,7 +1606,7 @@
 
       const rows = Object.values(grouped);
       if (!rows.length) {
-        box.innerHTML = `<div class="col-span-full text-sm text-[#8e8e93]">لا توجد تقييمات أسبوعية بعد.</div>`;
+        box.innerHTML = `<div class="muted">لا توجد تقييمات أسبوعية بعد.</div>`;
         return;
       }
 
@@ -849,11 +1614,11 @@
         const weekAvg = (g.weekScores.reduce((a, b) => a + b, 0) / g.weekScores.length).toFixed(1);
         const todayAvg = g.todayScores.length ? (g.todayScores.reduce((a, b) => a + b, 0) / g.todayScores.length).toFixed(1) : '—';
         return `
-          <div class="rounded-2xl bg-black/40 border border-white/10 p-4 space-y-1">
-            <div class="font-semibold text-sm">${escapeHtml(g.name)}</div>
-            <div class="text-xs text-[#a1a1a6]">متوسط الأسبوع: ${weekAvg} / 5 (${g.weekScores.length})</div>
-            <div class="text-xs text-[#8e8e93]">تقييم اليوم: ${todayAvg} / 5</div>
-            ${g.lastNote ? `<div class="text-[11px] text-[#8e8e93]">“${escapeHtml(g.lastNote)}”</div>` : ''}
+          <div style="background:var(--bg-elevated);border:1px solid var(--line-subtle);border-radius:18px;padding:12px 14px;">
+            <div style="font-weight:700;font-size:13px;">${escapeHtml(g.name)}</div>
+            <div class="muted" style="font-size:12px;">متوسط الأسبوع: ${weekAvg} / 5 (${g.weekScores.length})</div>
+            <div class="muted" style="font-size:11px;">تقييم اليوم: ${todayAvg} / 5</div>
+            ${g.lastNote ? `<div class="muted" style="font-size:11px;margin-top:4px;">“${escapeHtml(g.lastNote)}”</div>` : ''}
           </div>
         `;
       }).join('');
@@ -905,6 +1670,7 @@
       const computedStatus = timerRunning ? 'active' : (idleTooLong ? 'afk' : (currentUser.activityStatus || 'idle'));
       currentUser.activityStatus = computedStatus;
 
+      sharedState.users = sharedState.users || {};
       sharedState.users[currentUser.id] = Object.assign({}, sharedState.users[currentUser.id] || {}, {
         id: currentUser.id,
         name: currentUser.name,
@@ -934,7 +1700,7 @@
 
       const totalSec = Math.max(1, Number(document.getElementById(isBreak ? 'breakMinutesInput' : 'focusMinutesInput').value || 25) * 60);
       const pct = Math.max(0, Math.min(100, (timerSeconds / totalSec) * 100));
-      document.getElementById('timerRing').style.setProperty('--progress', `${pct}%`);
+      document.getElementById('timerRing').style.setProperty('--pct', `${pct}%`);
     }
 
     function applyTimerSettings() {
@@ -961,6 +1727,7 @@
           renderTimer();
         } else {
           playBell();
+          showToast('انتهى الوقت', 'الجرس شغال 10 ثواني.');
           stopTimerInterval(true);
           const totalRounds = Number(document.getElementById('roundsInput').value || 4);
           if (!isBreak && currentRound < totalRounds) {
@@ -988,6 +1755,7 @@
       renderActivityIndicators();
       renderLeaderboardToday();
       renderWeeklyCurve();
+      renderKpis();
       if (saveChunk) syncNow(true);
     }
 
@@ -1005,21 +1773,33 @@
 
     function playBell() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.frequency.value = 880;
-        gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 350);
+        if (bellStopTimeout) { clearTimeout(bellStopTimeout); bellStopTimeout = null; }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const startAt = ctx.currentTime;
+        const durationSec = 10;
+        for (let i = 0; i < 10; i++) {
+          const t = startAt + i * 1.0;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(i % 2 === 0 ? 880 : 1046.5, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.11, t + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.9);
+        }
+        bellStopTimeout = setTimeout(() => { ctx.close().catch(() => {}); }, durationSec * 1000 + 300);
       } catch (_) {}
     }
 
     function renderHeader() {
       if (!currentUser) return;
-      document.getElementById('headerUserName').textContent = currentUser.name;
+      const wCount = getUserWarnings(currentUser.id).length;
+      document.getElementById('headerUserName').textContent = currentUser.name + (wCount ? ` [تحذير ${wCount}]` : '');
       const img = document.getElementById('avatarImg');
       if (currentUser.avatarUrl) {
         img.src = currentUser.avatarUrl;
@@ -1028,8 +1808,8 @@
         img.classList.add('hidden');
       }
       document.getElementById('headerDiscordMeta').textContent = currentUser.discordId
-        ? `ديسكورد: ${currentUser.discordId} · ${currentUser.discordActive ? 'نشط' : 'غير نشط'}`
-        : `ديسكورد: ${currentUser.discordActive ? 'نشط' : 'غير مربوط'}`;
+        ? `Discord ID: ${currentUser.discordId}`
+        : 'جاهز للمذاكرة';
     }
 
     function renderActivityIndicators() {
@@ -1039,22 +1819,22 @@
       const dot = document.getElementById('myActivityDot');
       const txt = document.getElementById('myActivityText');
       if (status === 'active') {
-        dot.className = 'swm-dot swm-dot--active';
+        dot.className = 'dot dot-active';
         txt.textContent = 'حالتك في المؤقت: نشط';
       } else if (status === 'afk') {
-        dot.className = 'swm-dot swm-dot--afk';
+        dot.className = 'dot dot-afk';
         txt.textContent = 'حالتك في المؤقت: AFK';
       } else if (status === 'idle') {
-        dot.className = 'swm-dot swm-dot--idle';
+        dot.className = 'dot dot-idle';
         txt.textContent = 'حالتك في المؤقت: متصل';
       } else {
-        dot.className = 'swm-dot swm-dot--off';
+        dot.className = 'dot dot-off';
         txt.textContent = 'حالتك في المؤقت: غير نشط';
       }
       const dDot = document.getElementById('myDiscordDot');
       const dTxt = document.getElementById('myDiscordText');
-      dDot.className = currentUser.discordActive ? 'swm-dot swm-dot--idle' : 'swm-dot swm-dot--off';
-      dTxt.textContent = currentUser.discordActive ? 'ديسكورد: نشط' : 'ديسكورد: غير نشط';
+      if (dDot) dDot.className = currentUser.discordActive ? 'dot dot-idle' : 'dot dot-off';
+      if (dTxt) dTxt.textContent = currentUser.discordActive ? 'ديسكورد: نشط' : 'ديسكورد: غير نشط';
     }
 
     function renderActiveStudiers() {
@@ -1062,27 +1842,35 @@
       const now = Date.now();
       const users = Object.values(sharedState.users || {}).filter(u => now - (u.lastSeen || 0) <= ONLINE_WINDOW_MS);
       if (!users.length) {
-        list.innerHTML = `<div class="col-span-full text-sm text-[#8e8e93]">لا يوجد أحد نشط الآن.</div>`;
+        list.innerHTML = `<div class="muted">لا يوجد أحد نشط الآن.</div>`;
         return;
       }
       list.innerHTML = users.map(u => {
         const isActive = u.activityStatus === 'active' || u.isStudying;
         const isAfk = u.activityStatus === 'afk' || (!isActive && (now - (u.lastInteractionAt || u.lastSeen || 0) > AFK_THRESHOLD_MS));
-        const dotClass = isActive ? 'swm-dot--active' : (isAfk ? 'swm-dot--afk' : 'swm-dot--idle');
+        const dotClass = isActive ? 'dot-active' : (isAfk ? 'dot-afk' : 'dot-idle');
         const label = isActive ? 'يذاكر الآن' : (isAfk ? 'AFK' : 'متصل');
         const target = norm(u.id || u.name);
+        const avatarHtml = u.avatarUrl
+          ? `<img src="${escapeHtml(u.avatarUrl)}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex-shrink:0;" />`
+          : `<div style="width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;flex-shrink:0;">${escapeHtml((u.name || u.id).charAt(0))}</div>`;
         return `
-          <div class="rounded-2xl bg-black/40 border border-white/10 p-4 flex items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex items-center gap-2">
-                <span class="swm-dot ${dotClass}"></span>
-                <span class="font-medium text-sm">${escapeHtml(u.name || u.id)}</span>
+          <div class="person-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                ${avatarHtml}
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="dot ${dotClass}"></span>
+                    <strong style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.name || u.id)}</strong>
+                  </div>
+                  <div class="muted" style="font-size:11px;">${label}</div>
+                </div>
               </div>
-              <div class="text-xs text-[#8e8e93]">${label}</div>
-              <div class="text-[11px] text-[#a1a1a6]">ديسكورد: ${u.discordActive ? 'نشط' : 'غير نشط'}</div>
+              ${(!currentUser || norm(u.id) !== norm(currentUser.id)) ? `
+                <button onclick="sendStudyInvite('${escapeHtml(target)}')" class="btn btn-ghost" style="padding:6px 11px;font-size:11px;">دعوة</button>` : ''}
             </div>
-            ${(!currentUser || norm(u.id) !== norm(currentUser.id)) ? `
-              <button onclick="sendStudyInvite('${escapeHtml(target)}')" class="swm-pill px-3.5 py-1.5 text-xs">دعوة</button>` : ''}
+            ${renderGoalBlock(u.id)}
           </div>
         `;
       }).join('');
@@ -1096,6 +1884,7 @@
       sharedState.tasks.unshift({ id: 't_' + Date.now(), title, done: false, by: currentUser.name });
       input.value = '';
       renderTasks();
+      renderKpis();
       syncNow(true);
     }
 
@@ -1104,6 +1893,7 @@
       if (!t) return;
       t.done = !t.done;
       renderTasks();
+      renderKpis();
       syncNow(true);
     }
 
@@ -1111,22 +1901,287 @@
       const ul = document.getElementById('tasksList');
       const tasks = sharedState.tasks || [];
       if (!tasks.length) {
-        ul.innerHTML = `<li class="text-sm text-[#8e8e93]">لا توجد مهام بعد.</li>`;
+        ul.innerHTML = `<li class="muted">لا توجد مهام بعد.</li>`;
         return;
       }
       ul.innerHTML = tasks.map(t => `
-        <li class="rounded-2xl bg-black/40 border border-white/10 px-4 py-3 flex items-center justify-between gap-2">
-          <label class="flex items-center gap-3 cursor-pointer">
-            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" class="accent-[#2997ff]" />
-            <span class="text-sm ${t.done ? 'line-through text-[#8e8e93]' : ''}">${escapeHtml(t.title)}</span>
+        <li class="task-item">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" />
+            <span style="${t.done ? 'text-decoration:line-through;opacity:0.55;' : ''}">${escapeHtml(t.title)}</span>
           </label>
-          <span class="text-xs text-[#8e8e93]">${escapeHtml(t.by || '')}</span>
+          <span class="muted" style="font-size:11px;">${escapeHtml(t.by || '')}</span>
         </li>
       `).join('');
     }
 
+    function getLast7DaysHours(userId) {
+      const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const sec = (sharedState.sessions || [])
+        .filter(s => s.userId === userId && Number(s.endTs || s.startTs || 0) >= cutoff)
+        .reduce((a, s) => a + Number(s.durationSec || 0), 0);
+      return Number((sec / 3600).toFixed(2));
+    }
+
+    function calcStarsFromWeeklyHours(hours) {
+      if (hours >= 12) return 5;
+      if (hours >= 6) return 3;
+      if (hours >= 3) return 1;
+      return 0;
+    }
+
+    function getUserWarnings(userId) {
+      return (sharedState.warnings || []).filter(w => norm(w.targetId) === norm(userId));
+    }
+
+    function hasActiveWarning(userId) {
+      return getUserWarnings(userId).length > 0;
+    }
+
+    function populateWarningTargets() {
+      const sel = document.getElementById('warnTargetSelect');
+      if (!sel) return;
+      const users = Object.values(sharedState.users || {});
+      sel.innerHTML = users.length
+        ? users.map(u => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name || u.id)}</option>`).join('')
+        : `<option value="">لا يوجد أعضاء</option>`;
+    }
+
+    function issueWarning() {
+      if (!currentUser) return;
+      const targetId = document.getElementById('warnTargetSelect').value;
+      const reason = (document.getElementById('warnReasonInput').value || '').trim() || 'تحذير إداري';
+      if (!targetId) return;
+      const targetUser = sharedState.users[targetId];
+      sharedState.warnings = sharedState.warnings || [];
+      sharedState.warnings.push({
+        id: 'w_' + Date.now(),
+        targetId: norm(targetId),
+        targetName: (targetUser && targetUser.name) || targetId,
+        byName: currentUser.name,
+        reason,
+        createdAt: Date.now()
+      });
+      document.getElementById('warnReasonInput').value = '';
+      showToast('تم إصدار التحذير', `تحذير على ${targetUser?.name || targetId} — تم قفل تغيير الاسم.`);
+      renderMemberRecords();
+      renderHeader();
+      syncNow(true);
+    }
+
+    function renameUser(targetId) {
+      if (!currentUser) return;
+      if (hasActiveWarning(currentUser.id)) {
+        showToast('ممنوع', 'معاك تحذير نشط، ومش مسموح تغير اسمك أو اسم أي حد.');
+        return;
+      }
+      const target = sharedState.users[targetId];
+      if (!target) return;
+      const nextName = prompt('اكتب الاسم الجديد:', target.name || targetId);
+      if (!nextName || !nextName.trim()) return;
+      target.name = nextName.trim();
+      if (currentUser.id === targetId) currentUser.name = target.name;
+      showToast('تم التحديث', `تم تغيير الاسم إلى ${target.name}`);
+      renderHeader();
+      renderMemberRecords();
+      renderSideRoster();
+      renderActiveStudiers();
+      syncNow(true);
+    }
+
+    function renderMemberRecords() {
+      const grid = document.getElementById('memberRecordsGrid');
+      if (!grid) return;
+      const users = Object.values(sharedState.users || {});
+      const monthKey = currentMonthKey();
+      const myWarned = currentUser ? hasActiveWarning(currentUser.id) : false;
+
+      if (!users.length) {
+        grid.innerHTML = `<div class="muted">لا يوجد أعضاء مسجلون بعد.</div>`;
+        return;
+      }
+
+      grid.innerHTML = users.map(u => {
+        const weeklyHours = getLast7DaysHours(u.id);
+        const stars = calcStarsFromWeeklyHours(weeklyHours);
+        const starsText = '★'.repeat(stars) + '☆'.repeat(5 - stars);
+        const warns = getUserWarnings(u.id);
+        const canRename = currentUser && !myWarned;
+        const avatarHtml = u.avatarUrl
+          ? `<img src="${escapeHtml(u.avatarUrl)}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;" />`
+          : `<div style="width:36px;height:36px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;flex-shrink:0;">${escapeHtml((u.name || u.id).charAt(0))}</div>`;
+        return `
+          <div class="record-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                ${avatarHtml}
+                <strong onclick="openUserProfile('${escapeHtml(u.id)}')" class="clickable-name" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.name || u.id)}</strong>
+              </div>
+              ${warns.length ? `<span class="warn-pill">تحذير (${warns.length})</span>` : `<span class="muted" style="font-size:11px;">سليم</span>`}
+            </div>
+            <div class="stars-row" title="تتصفر كل شهر: ${monthKey}">${starsText} <span class="muted" style="font-size:11px;">(${stars}/5 · شهر ${monthKey})</span></div>
+            <div class="muted" style="font-size:12px;">أداء آخر أسبوع: <strong>${weeklyHours}h</strong> · غياب الشهر: <strong style="color:var(--warn);">${getMonthAbsentDays(u.id)} يوم</strong></div>
+            ${renderGoalBlock(u.id)}
+            ${warns.length ? `<div style="font-size:11px;color:var(--danger);">آخر تحذير: ${escapeHtml(warns[warns.length - 1].reason)}</div>` : ''}
+            <div style="display:flex;gap:6px;margin-top:2px;flex-wrap:wrap;">
+              <button onclick="openUserProfile('${escapeHtml(u.id)}')" class="btn btn-ghost" style="padding:5px 11px;font-size:11px;">البروفايل</button>
+              <button onclick="renameUser('${escapeHtml(u.id)}')" class="btn btn-ghost" style="padding:5px 11px;font-size:11px;${!canRename ? 'opacity:0.45;cursor:not-allowed;' : ''}">
+                ${myWarned ? 'مقفل بتحذير' : 'تغيير الاسم'}
+              </button>
+              ${currentUser && norm(u.id) === norm(currentUser.id) ? `<button onclick="openAvatarModal()" class="btn btn-ghost" style="padding:5px 11px;font-size:11px;">تغيير الصورة</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSideRoster() {
+      const list = document.getElementById('sideStudyRoster');
+      const badge = document.getElementById('rosterCountBadge');
+      if (!list) return;
+      const now = Date.now();
+      const studying = Object.values(sharedState.users || {}).filter(u => {
+        const online = now - (u.lastSeen || 0) <= ONLINE_WINDOW_MS;
+        return online && (u.activityStatus === 'active' || u.isStudying);
+      });
+      if (badge) badge.textContent = String(studying.length);
+      if (!studying.length) {
+        list.innerHTML = `<div class="muted" style="font-size:12px;">لا يوجد أحد يذاكر الآن.</div>`;
+        return;
+      }
+      list.innerHTML = studying.map(u => {
+        const weeklyHours = getLast7DaysHours(u.id);
+        const stars = calcStarsFromWeeklyHours(weeklyHours);
+        const target = norm(u.id || u.name);
+        const avatarHtml = u.avatarUrl
+          ? `<img src="${escapeHtml(u.avatarUrl)}" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;" />`
+          : `<div style="width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:11px;flex-shrink:0;">${escapeHtml((u.name || u.id).charAt(0))}</div>`;
+        return `
+          <div class="roster-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+                ${avatarHtml}
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:center;gap:5px;">
+                    <span class="dot dot-active"></span>
+                    <strong onclick="openUserProfile('${escapeHtml(u.id)}')" class="clickable-name" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.name || u.id)}</strong>
+                  </div>
+                  <div class="stars-row" style="font-size:10px;">${'★'.repeat(stars)} <span class="muted">${weeklyHours}h</span></div>
+                </div>
+              </div>
+              ${(!currentUser || norm(u.id) !== norm(currentUser.id)) ? `
+                <button onclick="sendStudyInvite('${escapeHtml(target)}')" class="btn btn-accent" style="padding:4px 9px;font-size:10px;">دعوة</button>` : ''}
+            </div>
+            ${renderGoalBlock(u.id)}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function enterCoopRoom(roomId, members = [], roomName = '') {
+      activeCoopRoomId = roomId;
+      sharedState.rooms = sharedState.rooms || {};
+      if (!sharedState.rooms[roomId]) {
+        sharedState.rooms[roomId] = {
+          id: roomId,
+          name: roomName || 'روم مذاكرة مشتركة',
+          members,
+          seconds: Math.max(60, Number(document.getElementById('focusMinutesInput').value || 25) * 60),
+          running: true,
+          updatedAt: Date.now()
+        };
+      } else if (roomName) {
+        sharedState.rooms[roomId].name = roomName;
+      }
+      coopTimerSeconds = sharedState.rooms[roomId].seconds || 25 * 60;
+      coopTimerRunning = true;
+      startCoopInterval();
+      renderCoopRoomBanner();
+    }
+
+    function startCoopInterval() {
+      if (coopTimerInterval) return;
+      coopTimerInterval = setInterval(() => {
+        if (!activeCoopRoomId || !coopTimerRunning) return;
+        if (coopTimerSeconds > 0) {
+          coopTimerSeconds -= 1;
+        } else {
+          playBell();
+          coopTimerRunning = false;
+          clearInterval(coopTimerInterval);
+          coopTimerInterval = null;
+          showToast('انتهى تايمر الروم', 'الجرس شغال 10 ثواني — خذوا بريك مع بعض.');
+        }
+        if (sharedState.rooms && sharedState.rooms[activeCoopRoomId]) {
+          sharedState.rooms[activeCoopRoomId].seconds = coopTimerSeconds;
+          sharedState.rooms[activeCoopRoomId].running = coopTimerRunning;
+          sharedState.rooms[activeCoopRoomId].updatedAt = Date.now();
+        }
+        renderCoopRoomBanner();
+      }, 1000);
+    }
+
+    function toggleCoopTimer() {
+      if (!activeCoopRoomId) return;
+      coopTimerRunning = !coopTimerRunning;
+      if (coopTimerRunning) startCoopInterval();
+      else { clearInterval(coopTimerInterval); coopTimerInterval = null; }
+      renderCoopRoomBanner();
+      syncNow(true);
+    }
+
+    function leaveCoopRoom() {
+      activeCoopRoomId = null;
+      coopTimerRunning = false;
+      clearInterval(coopTimerInterval);
+      coopTimerInterval = null;
+      renderCoopRoomBanner();
+    }
+
+    function renderCoopRoomBanner() {
+      const banner = document.getElementById('coopRoomBanner');
+      if (!banner) return;
+      if (!activeCoopRoomId) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      const room = (sharedState.rooms && sharedState.rooms[activeCoopRoomId]) || {};
+      const members = (room.members || []).join(' × ') || 'أنت وشريكك';
+      const rName = room.name || 'روم مذاكرة خاصة';
+      document.getElementById('coopRoomTitle').textContent = `${rName} — ${members}`;
+      document.getElementById('coopRoomTimerText').textContent = `تايمر الروم: ${formatTime(coopTimerSeconds)} (${coopTimerRunning ? 'شغال' : 'متوقف'})`;
+      document.getElementById('coopToggleBtn').textContent = coopTimerRunning ? 'إيقاف تايمر الروم' : 'تشغيل تايمر الروم';
+    }
+
+    function renderAllViews() {
+      checkAndNotifyAfkUsers();
+      renderKpis();
+      renderLeaderboardToday();
+      renderWeeklyCurve();
+      populateReviewTargets();
+      renderPeerReviewsSummary();
+      renderActiveStudiers();
+      renderIncomingInvites();
+      renderOutgoingInvites();
+      renderTasks();
+      populateWarningTargets();
+      renderMemberRecords();
+      renderSideRoster();
+      renderCoopRoomBanner();
+    }
+
     async function syncNow(pushFirst = false) {
       const badge = document.getElementById('syncBadge');
+      try {
+        const savedLocal = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || 'null');
+        if (savedLocal && typeof savedLocal === 'object') {
+          sharedState.users = Object.assign({}, savedLocal.users || {}, sharedState.users || {});
+          sharedState.dailyPlans = Object.assign({}, savedLocal.dailyPlans || {}, sharedState.dailyPlans || {});
+          sharedState.rooms = Object.assign({}, savedLocal.rooms || {}, sharedState.rooms || {});
+        }
+      } catch (_) {}
+
       try {
         if (currentUser) touchMyPresence();
         if (pushFirst) {
@@ -1138,46 +2193,56 @@
         }
         const resp = await fetch('/api/state', { cache: 'no-store' });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const remote = await resp.json();
+        const raw = await resp.json();
+        const remote = raw?.data && typeof raw.data === 'object' ? raw.data : raw;
 
-        const mergedUsers = Object.assign({}, remote.users || {});
+        const mergedUsers = Object.assign({}, remote.users || {}, sharedState.users || {});
         if (currentUser && sharedState.users[currentUser.id]) mergedUsers[currentUser.id] = sharedState.users[currentUser.id];
+
+        const mergedPlans = Object.assign({}, remote.dailyPlans || {}, sharedState.dailyPlans || {});
+        if (remote.dailyPlans) {
+          for (const [k, rp] of Object.entries(remote.dailyPlans)) {
+            const lp = sharedState.dailyPlans[k];
+            if (!lp || (rp.setAt || 0) > (lp.setAt || 0)) mergedPlans[k] = rp;
+            else if (lp && rp && (rp.setAt || 0) === (lp.setAt || 0) && rp.done) mergedPlans[k] = rp;
+          }
+        }
 
         sharedState = {
           users: mergedUsers,
           tasks: Array.isArray(remote.tasks) ? remote.tasks : sharedState.tasks,
           sessions: Array.isArray(remote.sessions) ? remote.sessions : sharedState.sessions,
           invites: mergeInvites(remote.invites || [], sharedState.invites || []),
-          peerReviews: Array.isArray(remote.peerReviews) ? remote.peerReviews : sharedState.peerReviews
+          peerReviews: Array.isArray(remote.peerReviews) ? remote.peerReviews : sharedState.peerReviews,
+          warnings: Array.isArray(remote.warnings) ? remote.warnings : sharedState.warnings,
+          rooms: (remote.rooms && typeof remote.rooms === 'object') ? remote.rooms : sharedState.rooms,
+          dailyPlans: mergedPlans
         };
+        if (activeCoopRoomId && sharedState.rooms && sharedState.rooms[activeCoopRoomId]) {
+          const r = sharedState.rooms[activeCoopRoomId];
+          if (typeof r.seconds === 'number' && !coopTimerRunning) coopTimerSeconds = r.seconds;
+        }
 
         pruneExpiredWeekData();
-        badge.textContent = 'متصل بـ Vercel لايف';
+        if (badge) badge.textContent = 'متصل بـ Vercel لايف';
       } catch (_) {
         pruneExpiredWeekData();
-        badge.textContent = 'وضع محلي';
+        if (badge) badge.textContent = 'وضع محلي';
       }
 
-      checkAndNotifyAfkUsers();
-      renderLeaderboardToday();
-      renderWeeklyCurve();
-      populateReviewTargets();
-      renderPeerReviewsSummary();
-      renderActiveStudiers();
-      renderIncomingInvites();
-      renderOutgoingInvites();
-      renderTasks();
+      try { localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(sharedState)); } catch (_) {}
+      renderAllViews();
     }
 
     (async function init() {
-      const savedTheme = localStorage.getItem('swm_theme');
+      const savedTheme = localStorage.getItem('swm_atelier_theme');
       if (savedTheme) setTheme(savedTheme);
       renderTimer();
       await syncNow(false);
       const savedKey = localStorage.getItem('study_auth_user_key');
-      if (savedKey && sharedState.users[savedKey]) {
+      if (savedKey && sharedState.users && sharedState.users[savedKey]) {
         currentUser = sharedState.users[savedKey];
-        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('loginScreen').classList.remove('open');
         document.getElementById('mainApp').classList.remove('hidden');
         renderHeader();
         renderActivityIndicators();
